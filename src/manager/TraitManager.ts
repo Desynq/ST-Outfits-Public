@@ -35,7 +35,7 @@ export class TraitManager {
 	}
 
 	public static getSummaryKey(scope: KindScope): string {
-		return this.macros.asKey(scope);
+		return this.macros.toMacroKey(scope);
 	}
 
 	public static getSummary(scope: KindScope): string | undefined {

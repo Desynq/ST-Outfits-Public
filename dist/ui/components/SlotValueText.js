@@ -127,8 +127,9 @@ export class SlotValueText {
                     children: this.parseInline(underscoreItalicContent)
                 });
             }
-            if (elNode)
+            if (elNode) {
                 nodes.push(elNode);
+            }
             lastIndex = start + full.length;
         }
         // Trailing text
@@ -190,10 +191,12 @@ export class SlotValueText {
         }
         addLongPressAction(span, 300, () => {
             const prompt = updateFromPrompt();
-            if (!prompt)
+            if (!prompt) {
                 void this.deps.showPromptModal('No Prompt Found!');
-            else
+            }
+            else {
                 void this.deps.showPromptModal(prompt);
+            }
         }, { stopImmediatePropagation: true });
         return span;
     }

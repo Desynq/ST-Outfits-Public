@@ -13,26 +13,33 @@ export class MacroManager {
      */
     setDomain(domain) {
         const norm = toKebabCase(domain);
-        if (norm === this.domain)
+        if (norm === this.domain) {
             return false;
+        }
         this.clear();
         this.domain = norm;
         return true;
     }
     /**
-     * @example asKey('user', '*') => 'user_outfit_<suffix>'
-     * @example asKey('user', 'head') => 'user_outfit_head_<suffix>'
+     * Generates the fully qualified macro key for the specified kind.
+     *
+     * The key combines the owner, domain, optional kind, and suffix.
+     * The wildcard kind ('*') omits the kind segment.
+     *
+     * @example asKey('*') => '<owner>_<domain>_<suffix>'
+     * @example asKey('head') => '<owner>_<domain>_head_<suffix>'
      */
-    asKey(kind) {
+    toMacroKey(kind) {
         const rest = kind === '*'
             ? this.suffix
             : kind + '_' + this.suffix;
         return this.owner + `_${this.domain}_` + rest;
     }
     set(kind, value) {
-        const key = this.asKey(kind);
-        if (this.registry.get(kind) === value)
+        const key = this.toMacroKey(kind);
+        if (this.registry.get(kind) === value) {
             return;
+        }
         MacroRegistry.unregisterMacro(key);
         this.registry.set(kind, value);
         MacroRegistry.registerMacro(key, {
@@ -45,10 +52,15 @@ export class MacroManager {
     }
     clear() {
         for (const kind of this.registry.keys()) {
-            MacroRegistry.unregisterMacro(this.asKey(kind));
+            MacroRegistry.unregisterMacro(this.toMacroKey(kind));
         }
         this.registry.clear();
     }
+    /**
+     * Retrieves the locally stored macro value for the specified kind
+     *
+     * @returns The registered value, or undefined if the kind is not registered
+     */
     get(kind) {
         return this.registry.get(kind);
     }

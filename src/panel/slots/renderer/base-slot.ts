@@ -2,6 +2,7 @@ import { ContextSlotState } from "../../../data/model/OutfitSnapshots.js";
 import { assertNever, toSlotName } from "../../../shared.js";
 import { PanelType } from "../../../types/maps.js";
 import { OverflowMenu, OverflowMenuFactory } from "../../../ui/components/OverflowMenu.js";
+import { createContextButton } from "../../../ui/components/button/context-button.js";
 import { addDoubleTapListener } from "../../../util/element/click-actions.js";
 import { appendElement, createDiv, createElement, el } from "../../../util/ElementHelper.js";
 import { toSlotId } from "../../../util/normalize/slot.js";
@@ -169,7 +170,9 @@ export abstract class BaseSlotRenderer<
 		const { imgWrapper } = imageElement;
 
 		const parent = this.resolveImageParent(imageElement.state, ctx);
-		if (parent === 'none') return imageElement;
+		if (parent === 'none') {
+			return imageElement;
+		}
 
 		const target = {
 			'label-right': ctx.labelRightDiv,
@@ -217,7 +220,9 @@ export abstract class BaseSlotRenderer<
 	}
 
 	protected resolveImageParent(state: ImageState, ctx: SlotContext): ImageParent {
-		if (this.isValueHidden(ctx.mode)) return 'none';
+		if (this.isValueHidden(ctx.mode)) {
+			return 'none';
+		}
 
 		if (state === 'shown') {
 			return 'content';
@@ -261,6 +266,13 @@ export abstract class BaseSlotRenderer<
 	}
 
 
+	protected createContextButton(ctx: SlotContext): HTMLButtonElement {
+		return createContextButton({
+			getSummary: () => this.outfitManager.formatSlotSummary(ctx.slot.raw)
+		});
+	}
+
+
 
 
 	protected removeActionButtons(ctx: SlotContext): void {
@@ -286,7 +298,9 @@ export abstract class BaseSlotRenderer<
 
 	protected moveSlot(slot: ContextSlotState): void {
 		const kind = prompt('Move slot to kind:')?.trim();
-		if (!kind) return;
+		if (!kind) {
+			return;
+		}
 
 		const result = this.outfitView.moveToKind(slot.id, kind);
 		switch (result) {
@@ -333,10 +347,14 @@ export abstract class BaseSlotRenderer<
 		select.appendChild(placeholder);
 
 		for (const ds of displaySlots) {
-			if (ds.slot.id === slot.id) continue; // skip self
+			if (ds.slot.id === slot.id) {
+				continue; // skip self
+			}
 
 			// Skip no-op: already before this slot
-			if (ds.displayIndex === displayIndex + 1) continue;
+			if (ds.displayIndex === displayIndex + 1) {
+				continue;
+			}
 
 			options.push({
 				label: `Before: ${toSlotName(ds.slot.id)}`,
@@ -385,7 +403,9 @@ export abstract class BaseSlotRenderer<
 				ds => ds.displayIndex === targetDisplayIndex
 			);
 
-			if (!target) return;
+			if (!target) {
+				return;
+			}
 
 			targetSlotIndex = target.slotIndex;
 		}

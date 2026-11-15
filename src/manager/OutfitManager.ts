@@ -109,7 +109,7 @@ export abstract class OutfitManager {
 		);
 	}
 
-	private formatSlotSummary(s: ContextSlot): string {
+	public formatSlotSummary(s: Readonly<ContextSlot>): string {
 		const chatNote = ChatOutfitStorage.getNote(this.getName(), s.id);
 		const charNotes = this.getOutfitCollection().getSlotCharacterNotes(
 			getCurrentCharacterKey(),
@@ -263,7 +263,7 @@ export abstract class OutfitManager {
 	}
 
 	public getSummaryKey(scope: KindScope): string {
-		return this.summaryMacros.asKey(scope);
+		return this.summaryMacros.toMacroKey(scope);
 	}
 
 	public getSummary(scope: KindScope): string | undefined {

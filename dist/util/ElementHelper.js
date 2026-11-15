@@ -181,15 +181,18 @@ export function createDiv(className) {
 }
 export function el(tag, options) {
     const el = document.createElement(tag);
-    if (!options)
+    if (!options) {
         return el;
+    }
     const { className, dataset, events, classes } = options;
-    if (className !== undefined)
+    if (className !== undefined) {
         el.className = className;
+    }
     if (classes) {
         for (const c of classes) {
-            if (c)
+            if (c) {
                 el.classList.add(c);
+            }
         }
     }
     if (dataset) {
@@ -221,8 +224,9 @@ export function el(tag, options) {
         'children'
     ]);
     for (const [key, value] of Object.entries(options)) {
-        if (knownKeys.has(key))
+        if (knownKeys.has(key)) {
             continue;
+        }
         el[key] = value;
     }
     return el;

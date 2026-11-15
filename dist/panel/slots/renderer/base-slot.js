@@ -1,4 +1,5 @@
 import { assertNever, toSlotName } from "../../../shared.js";
+import { createContextButton } from "../../../ui/components/button/context-button.js";
 import { addDoubleTapListener } from "../../../util/element/click-actions.js";
 import { appendElement, createDiv, createElement, el } from "../../../util/ElementHelper.js";
 import { toSlotId } from "../../../util/normalize/slot.js";
@@ -83,8 +84,9 @@ export class BaseSlotRenderer extends OutfitPanelContext {
         const imageElement = this.deps.imageFactory.build(ctx.slot);
         const { imgWrapper } = imageElement;
         const parent = this.resolveImageParent(imageElement.state, ctx);
-        if (parent === 'none')
+        if (parent === 'none') {
             return imageElement;
+        }
         const target = {
             'label-right': ctx.labelRightDiv,
             'content': ctx.contentEl
@@ -123,8 +125,9 @@ export class BaseSlotRenderer extends OutfitPanelContext {
             .onClopen(open => ctx.slotElement.classList.toggle('--menu-open', open));
     }
     resolveImageParent(state, ctx) {
-        if (this.isValueHidden(ctx.mode))
+        if (this.isValueHidden(ctx.mode)) {
             return 'none';
+        }
         if (state === 'shown') {
             return 'content';
         }
@@ -156,6 +159,11 @@ export class BaseSlotRenderer extends OutfitPanelContext {
         void this.outfitManager.updateSlotContext(slot.id);
         this.panel.saveAndRender();
     }
+    createContextButton(ctx) {
+        return createContextButton({
+            getSummary: () => this.outfitManager.formatSlotSummary(ctx.slot.raw)
+        });
+    }
     removeActionButtons(ctx) {
         const selectors = [
             '.slot-toggle',
@@ -175,8 +183,9 @@ export class BaseSlotRenderer extends OutfitPanelContext {
     /* ------------------------------- Slot Moving ------------------------------ */
     moveSlot(slot) {
         const kind = prompt('Move slot to kind:')?.trim();
-        if (!kind)
+        if (!kind) {
             return;
+        }
         const result = this.outfitView.moveToKind(slot.id, kind);
         switch (result) {
             case "slot-not-found":
@@ -212,11 +221,13 @@ export class BaseSlotRenderer extends OutfitPanelContext {
         placeholder.value = '';
         select.appendChild(placeholder);
         for (const ds of displaySlots) {
-            if (ds.slot.id === slot.id)
+            if (ds.slot.id === slot.id) {
                 continue; // skip self
+            }
             // Skip no-op: already before this slot
-            if (ds.displayIndex === displayIndex + 1)
+            if (ds.displayIndex === displayIndex + 1) {
                 continue;
+            }
             options.push({
                 label: `Before: ${toSlotName(ds.slot.id)}`,
                 targetDisplayIndex: ds.displayIndex
@@ -253,8 +264,9 @@ export class BaseSlotRenderer extends OutfitPanelContext {
         else {
             const targetDisplayIndex = Number(value);
             const target = displaySlots.find(ds => ds.displayIndex === targetDisplayIndex);
-            if (!target)
+            if (!target) {
                 return;
+            }
             targetSlotIndex = target.slotIndex;
         }
         if (sourceSlotIndex < targetSlotIndex) {

@@ -40,7 +40,10 @@ export class TraitSlotRenderer extends BaseSlotRenderer {
         if (ctx.slot.enabled) {
             ctx.actionsLeftEl.append(actions.createUnequipButton(ctx.slot));
         }
-        this.createMenuBtn(ctx).appendTo(ctx.actionsRightEl);
+        const contextButton = this.createContextButton(ctx);
+        ctx.actionsRightEl.append(contextButton);
+        this.createMenuBtn(ctx)
+            .appendTo(ctx.actionsRightEl);
     }
     createMenuBtn(ctx) {
         const button = el('button', {

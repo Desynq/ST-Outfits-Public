@@ -166,6 +166,7 @@ export interface SillyTavernContext {
 		registry: {
 			registerMacro: (name: string, options: MacroDefinitionOptions) => MacroDefinition | null;
 			unregisterMacro: (name: string) => boolean;
+			getMacro: (name: string) => MacroDefinition | undefined;
 		};
 		category: MacroCategories;
 	};

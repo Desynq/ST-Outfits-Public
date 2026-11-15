@@ -9,6 +9,7 @@ import { SlotActionsElement } from "../SlotActionsElement.js";
 import { SlotImageElement } from "../SlotImageController.js";
 import { createCharacterNoteFactories, SlotCharacterNoteFactory, SlotChatNoteFactory, SlotTextboxFactory } from "../content/text-content.js";
 import { BaseSlotRenderer, SlotContext, SlotRendererDeps } from "./base-slot.js";
+import { createContextButton } from "../../../ui/components/button/context-button.js";
 
 
 
@@ -72,7 +73,9 @@ export class TextSlotRenderer extends BaseSlotRenderer<TextSlotState> {
 		ctx: TextSlotContext
 	): SlotTextboxes {
 		const result = this.textboxes.get(ctx.slotElement);
-		if (!result) throw new Error(`Textboxes not rendered for ${ctx.slot.id}`);
+		if (!result) {
+			throw new Error(`Textboxes not rendered for ${ctx.slot.id}`);
+		}
 		return result;
 	}
 
@@ -90,7 +93,9 @@ export class TextSlotRenderer extends BaseSlotRenderer<TextSlotState> {
 		let valueEl: HTMLElement | null = null;
 
 		observer.onResize(event => {
-			if (!valueEl) return;
+			if (!valueEl) {
+				return;
+			}
 
 			if (event.imageWide) {
 				this.valueTextboxFactory.setCollapsedMaxHeight(valueEl, null);
@@ -108,7 +113,9 @@ export class TextSlotRenderer extends BaseSlotRenderer<TextSlotState> {
 			set: (el: HTMLElement) => void,
 		): void => {
 			controller.onRender(event => {
-				if (!event.isFor(ctx)) return;
+				if (!event.isFor(ctx)) {
+					return;
+				}
 
 				set(event.valueEl);
 				observer.update();
@@ -166,9 +173,15 @@ export class TextSlotRenderer extends BaseSlotRenderer<TextSlotState> {
 			}
 		}
 
+		/* ------------------------------ Actions Right ----------------------------- */
 		this.appendEditBtn(ctx.actionsRightEl, ctx, textboxes.value);
 
-		this.createMenuBtn(ctx, textboxes).appendTo(ctx.actionsRightEl);
+		const contextButton = this.createContextButton(ctx);
+		ctx.actionsRightEl.append(contextButton);
+
+		this.createMenuBtn(ctx, textboxes)
+			.appendTo(ctx.actionsRightEl);
+
 
 		const syncBtn = this.createSyncButton(ctx);
 		ctx.labelRightDiv.append(syncBtn);

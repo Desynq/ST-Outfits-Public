@@ -21,7 +21,7 @@ export class TraitManager {
         this.macros.clear();
     }
     static getSummaryKey(scope) {
-        return this.macros.asKey(scope);
+        return this.macros.toMacroKey(scope);
     }
     static getSummary(scope) {
         return this.macros.get(scope);

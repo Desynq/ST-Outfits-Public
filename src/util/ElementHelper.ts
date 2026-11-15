@@ -261,7 +261,7 @@ type NativeProps<K extends keyof HTMLElementTagNameMap> =
 type ContentOptions =
 	| { text: string; children?: never; }
 	| { children: Node[]; text?: never; }
-	| object;
+	| { text?: never; children?: never; };
 
 export type ElementOptions<K extends keyof HTMLElementTagNameMap> =
 	{
@@ -281,15 +281,21 @@ export function el<K extends keyof HTMLElementTagNameMap>(
 	options?: ElementOptions<K>
 ): HTMLElementTagNameMap[K] {
 	const el = document.createElement(tag);
-	if (!options) return el;
+	if (!options) {
+		return el;
+	}
 
 	const { className, dataset, events, classes } = options;
 
-	if (className !== undefined) el.className = className;
+	if (className !== undefined) {
+		el.className = className;
+	}
 
 	if (classes) {
 		for (const c of classes) {
-			if (c) el.classList.add(c);
+			if (c) {
+				el.classList.add(c);
+			}
 		}
 	}
 
@@ -327,7 +333,9 @@ export function el<K extends keyof HTMLElementTagNameMap>(
 	]);
 
 	for (const [key, value] of Object.entries(options)) {
-		if (knownKeys.has(key)) continue;
+		if (knownKeys.has(key)) {
+			continue;
+		}
 		(el as any)[key] = value;
 	}
 

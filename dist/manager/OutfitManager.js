@@ -159,7 +159,7 @@ export class OutfitManager {
         return fullSummary;
     }
     getSummaryKey(scope) {
-        return this.summaryMacros.asKey(scope);
+        return this.summaryMacros.toMacroKey(scope);
     }
     getSummary(scope) {
         return this.summaryMacros.get(scope);

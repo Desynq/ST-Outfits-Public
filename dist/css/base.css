@@ -2349,6 +2349,10 @@
   transform: scale(0.96);
 }
 
+.context-button > i {
+  font-size: 1.2em;
+}
+
 .sto-overlay {
   position: fixed;
   top: 0;

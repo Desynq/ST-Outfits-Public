@@ -169,7 +169,9 @@ export class SlotValueText {
 				});
 			}
 
-			if (elNode) nodes.push(elNode);
+			if (elNode) {
+				nodes.push(elNode);
+			}
 
 			lastIndex = start + full.length;
 		}
@@ -252,10 +254,12 @@ export class SlotValueText {
 
 		addLongPressAction(span, 300, () => {
 			const prompt = updateFromPrompt();
-			if (!prompt)
+			if (!prompt) {
 				void this.deps.showPromptModal('No Prompt Found!');
-			else
+			}
+			else {
 				void this.deps.showPromptModal(prompt);
+			}
 		}, { stopImmediatePropagation: true });
 
 		return span;

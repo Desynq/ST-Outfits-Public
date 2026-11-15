@@ -85,7 +85,12 @@ export class TraitSlotRenderer extends BaseSlotRenderer<TraitSlotState> {
 			);
 		}
 
-		this.createMenuBtn(ctx).appendTo(ctx.actionsRightEl);
+
+		const contextButton = this.createContextButton(ctx);
+		ctx.actionsRightEl.append(contextButton);
+
+		this.createMenuBtn(ctx)
+			.appendTo(ctx.actionsRightEl);
 	}
 
 	private createMenuBtn(

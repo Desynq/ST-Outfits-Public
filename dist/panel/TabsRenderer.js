@@ -115,27 +115,27 @@ export class OutfitTabsRenderer {
         for (const kind of kinds) {
             const tab = this.createTab({ type: 'kind', kind });
             tabEls.push(tab);
-            kindTabEls.push(tab.root);
+            kindTabEls.push(tab);
         }
         const systemTabEls = [];
         const createSystemTabEl = (id) => {
             const el = this.createTab({ type: 'system', id });
             tabEls.push(el);
-            systemTabEls.push(el.root);
+            systemTabEls.push(el);
         };
         createSystemTabEl('outfits');
         createSystemTabEl('cache');
         createSystemTabEl('visibility');
         for (const tabEl of tabEls) {
-            const kindTab = this.getKindTabFromElement(tabEl.root);
-            let clickListener = () => this.changeTab(tabEl.root);
+            const kindTab = this.getKindTabFromElement(tabEl);
+            let clickListener = () => this.changeTab(tabEl);
             if (kindTab) {
-                this.addDragCapabilityToTab(tabEl.root);
+                this.addDragCapabilityToTab(tabEl);
                 if (this.currentTab.type === 'kind' && this.currentTab.kind === kindTab.kind) {
-                    clickListener = () => this.tryRenameTab(tabEl.root);
+                    clickListener = () => this.tryRenameTab(tabEl);
                 }
             }
-            tabEl.button.addEventListener('click', clickListener);
+            tabEl.addEventListener('click', clickListener);
         }
         const createTabListEl = (token, elements) => {
             const el = createElement('div', token);
@@ -320,42 +320,39 @@ export class OutfitTabsRenderer {
     }
     createTab(tab) {
         const button = el('button', {
-            className: 'outfit-tab-button'
-        });
-        const root = el('div', {
             className: 'outfit-tab',
-            children: [button]
+            type: 'button'
         });
-        root.classList.toggle('active', this.tabsEqual(this.currentTab, tab));
-        root.dataset.tabType = tab.type;
+        button.classList.toggle('active', this.tabsEqual(this.currentTab, tab));
+        button.dataset.tabType = tab.type;
         switch (tab.type) {
             case 'system':
-                this.configureSystemTab(root, button, tab.id);
+                this.configureSystemTab(button, tab.id);
                 break;
             case 'kind':
-                root.dataset.kind = tab.kind;
-                root.draggable = true;
+                button.dataset.kind = tab.kind;
+                button.draggable = true;
                 button.textContent = formatKind(tab.kind);
                 break;
             default:
                 assertNever(tab);
         }
-        return { root, button };
+        return button;
     }
-    configureSystemTab(wrapper, button, tabId) {
-        wrapper.dataset.tabId = tabId;
+    configureSystemTab(button, tabId) {
+        button.dataset.tabId = tabId;
         switch (tabId) {
             case 'outfits':
                 button.textContent = 'Presets';
-                wrapper.classList.add('outfits-tab');
+                button.classList.add('outfits-tab');
                 break;
             case 'cache':
                 button.textContent = 'Cache';
-                wrapper.classList.add('cache-tab');
+                button.classList.add('cache-tab');
                 break;
             case 'visibility':
                 button.textContent = 'Visibility';
-                wrapper.classList.add('visibility-tab');
+                button.classList.add('visibility-tab');
                 break;
             default:
                 assertNever(tabId);

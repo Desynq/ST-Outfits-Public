@@ -36,11 +36,6 @@ type RenameTabResult = {
 	newName: null;
 };
 
-interface OutfitTabElement {
-	readonly root: HTMLDivElement;
-	readonly button: HTMLButtonElement;
-}
-
 
 function formatKind(kind: string): string {
 	return kind;
@@ -53,7 +48,7 @@ export class OutfitTabsRenderer {
 		type: 'kind',
 		kind: 'Clothing'
 	};
-	private draggedTab: HTMLDivElement | null = null;
+	private draggedTab: HTMLButtonElement | null = null;
 	private expanded: boolean = false;
 	private scrollLeft: number = 0;
 
@@ -175,22 +170,22 @@ export class OutfitTabsRenderer {
 
 	private recreateTabs(tabsContainer: HTMLDivElement): void {
 		tabsContainer.innerHTML = '';
-		const tabEls: OutfitTabElement[] = [];
-		const kindTabEls: HTMLDivElement[] = [];
+		const tabEls: HTMLButtonElement[] = [];
+		const kindTabEls: HTMLButtonElement[] = [];
 
 		const kinds = this.outfitView.getSlotKinds();
 
 		for (const kind of kinds) {
 			const tab = this.createTab({ type: 'kind', kind });
 			tabEls.push(tab);
-			kindTabEls.push(tab.root);
+			kindTabEls.push(tab);
 		}
 
-		const systemTabEls: HTMLDivElement[] = [];
+		const systemTabEls: HTMLButtonElement[] = [];
 		const createSystemTabEl = (id: OutfitSystemTabId): void => {
 			const el = this.createTab({ type: 'system', id });
 			tabEls.push(el);
-			systemTabEls.push(el.root);
+			systemTabEls.push(el);
 		};
 
 		createSystemTabEl('outfits');
@@ -198,20 +193,20 @@ export class OutfitTabsRenderer {
 		createSystemTabEl('visibility');
 
 		for (const tabEl of tabEls) {
-			const kindTab = this.getKindTabFromElement(tabEl.root);
+			const kindTab = this.getKindTabFromElement(tabEl);
 
 			let clickListener: (e: MouseEvent) => void =
-				() => this.changeTab(tabEl.root);
+				() => this.changeTab(tabEl);
 
 			if (kindTab) {
-				this.addDragCapabilityToTab(tabEl.root);
+				this.addDragCapabilityToTab(tabEl);
 
 				if (this.currentTab.type === 'kind' && this.currentTab.kind === kindTab.kind) {
-					clickListener = () => this.tryRenameTab(tabEl.root);
+					clickListener = () => this.tryRenameTab(tabEl);
 				}
 			}
 
-			tabEl.button.addEventListener('click', clickListener);
+			tabEl.addEventListener('click', clickListener);
 		}
 
 
@@ -335,7 +330,7 @@ export class OutfitTabsRenderer {
 		});
 	}
 
-	private changeTab(clickedTab: HTMLDivElement): void {
+	private changeTab(clickedTab: HTMLButtonElement): void {
 		const tab = this.getTabFromElement(clickedTab);
 		if (!tab) {
 			throw new Error(`Invalid tab: ${clickedTab.outerHTML}`);
@@ -392,7 +387,7 @@ export class OutfitTabsRenderer {
 		return this.normalizeKindInput(raw);
 	}
 
-	private addDragCapabilityToTab(tab: HTMLDivElement): void {
+	private addDragCapabilityToTab(tab: HTMLButtonElement): void {
 		tab.addEventListener('dragstart', () => {
 			this.draggedTab = tab;
 			tab.classList.add('dragging');
@@ -446,59 +441,54 @@ export class OutfitTabsRenderer {
 		this.panel.saveAndRender();
 	}
 
-	private createTab(tab: OutfitTab): OutfitTabElement {
+	private createTab(tab: OutfitTab): HTMLButtonElement {
 
 		const button = el('button', {
-			className: 'outfit-tab-button'
-		});
-
-		const root = el('div', {
 			className: 'outfit-tab',
-			children: [button]
+			type: 'button'
 		});
 
-		root.classList.toggle(
+		button.classList.toggle(
 			'active',
 			this.tabsEqual(this.currentTab, tab)
 		);
 
-		root.dataset.tabType = tab.type;
+		button.dataset.tabType = tab.type;
 
 		switch (tab.type) {
 			case 'system':
-				this.configureSystemTab(root, button, tab.id);
+				this.configureSystemTab(button, tab.id);
 				break;
 			case 'kind':
-				root.dataset.kind = tab.kind;
-				root.draggable = true;
+				button.dataset.kind = tab.kind;
+				button.draggable = true;
 				button.textContent = formatKind(tab.kind);
 				break;
 			default:
 				assertNever(tab);
 		}
 
-		return { root, button };
+		return button;
 	}
 
 	private configureSystemTab(
-		wrapper: HTMLDivElement,
 		button: HTMLButtonElement,
 		tabId: OutfitSystemTabId
 	): void {
-		wrapper.dataset.tabId = tabId;
+		button.dataset.tabId = tabId;
 
 		switch (tabId) {
 			case 'outfits':
 				button.textContent = 'Presets';
-				wrapper.classList.add('outfits-tab');
+				button.classList.add('outfits-tab');
 				break;
 			case 'cache':
 				button.textContent = 'Cache';
-				wrapper.classList.add('cache-tab');
+				button.classList.add('cache-tab');
 				break;
 			case 'visibility':
 				button.textContent = 'Visibility';
-				wrapper.classList.add('visibility-tab');
+				button.classList.add('visibility-tab');
 				break;
 			default:
 				assertNever(tabId);

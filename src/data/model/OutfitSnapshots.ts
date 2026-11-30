@@ -1,4 +1,4 @@
-import type { ContextSlot, SlotConditionMap, SlotKind, TextSlot, TraitAssignment, TraitSlot } from "./Outfit.js";
+import type { ContextSlot, Outfit, SlotConditionMap, SlotKind, TextSlot, TraitAssignment, TraitSlot } from "./Outfit.js";
 import { ImageRegistry } from "./OutfitGallery.js";
 import { OutfitImageState } from "./OutfitImageState.js";
 import { KeyedSlotPreset } from "./SlotPreset.js";
@@ -153,6 +153,7 @@ export class TraitSlotState
 
 export interface OutfitSnapshot {
 	slots: ContextSlot[];
+	groups: Outfit['groups'];
 	values: Record<string, string>;
 }
 

@@ -24,12 +24,18 @@ export class OutfitCollectionView {
     }
     clearCurrentOutfit() {
         const c = this.getOrCreateCollection();
-        c.current_outfit = { slots: [] };
+        c.current_outfit = {
+            slots: [],
+            groups: {}
+        };
     }
     createDefaultOutfit() {
-        return {
-            slots: [...DEFAULT_SLOTS]
-        };
+        const slots = [...DEFAULT_SLOTS];
+        const groups = {};
+        for (const slot of slots) {
+            groups[slot.kind] ??= { enabled: true };
+        }
+        return { slots, groups };
     }
     areDisabledSlotsHidden() {
         return this.withCollection(c => c.hideDisabled);

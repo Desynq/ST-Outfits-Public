@@ -77,13 +77,23 @@ export abstract class OutfitCollectionView implements IOutfitCollectionView {
 
 	public clearCurrentOutfit(): void {
 		const c = this.getOrCreateCollection();
-		c.current_outfit = { slots: [] };
+
+		c.current_outfit = {
+			slots: [],
+			groups: {}
+		};
 	}
 
 	protected createDefaultOutfit(): Outfit {
-		return {
-			slots: [...DEFAULT_SLOTS]
-		};
+		const slots = [...DEFAULT_SLOTS];
+
+		const groups: Outfit['groups'] = {};
+
+		for (const slot of slots) {
+			groups[slot.kind] ??= { enabled: true };
+		}
+
+		return { slots, groups };
 	}
 
 	public areDisabledSlotsHidden(): boolean {

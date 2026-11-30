@@ -97,7 +97,7 @@ $z-layers: (
 		overflow: hidden;
 	}
 
-	@media (max-width: 1000px) {
+	@media screen and (max-width: 1000px) {
 		z-index: z(panel-mobile);
 
 		top: var(--topBarBlockSize, 0px);
@@ -116,9 +116,7 @@ $z-layers: (
 			z-index: z(panel-mobile-minimized);
 			top: calc(var(--topBarBlockSize, 0px) + 8px);
 		}
-	}
 
-	@media (max-aspect-ratio: 3/2) {
 		padding-bottom: 6px;
 	}
 }

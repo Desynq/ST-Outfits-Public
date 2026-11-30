@@ -34,9 +34,7 @@ export class OutfitPanelRegistry implements IPanelGrouper {
 
 	private readonly groupFocusBus = new MappedEventBus<string, (panel: OutfitPanel) => void>();
 
-	private botAutoOpenTimer: ReturnType<typeof setTimeout> | null = null;
 	private readonly initialPanelId = OutfitTracker.viewUIState().lastPanelId;
-	private readonly initializationDeadline = Date.now() + 2000;
 
 	private initialPanelOpened = false;
 	private lastCharacter: string | null = null;
@@ -324,7 +322,10 @@ export class OutfitPanelRegistry implements IPanelGrouper {
 			return false;
 		}
 
-		this.focus(this.botPanel);
+		if (!this.focus(this.botPanel)) {
+			return false;
+		}
+
 		this.botPanel.setMinimize(true);
 		return true;
 	}
@@ -333,27 +334,24 @@ export class OutfitPanelRegistry implements IPanelGrouper {
 		const character = this.botPanel.character;
 		const reserved = this.charPanels.has(character);
 
-		const characterChanged = character !== this.lastCharacter;
+		const previousCharacter = this.lastCharacter;
 		this.lastCharacter = character;
 
-		// Keep the bot panel available for Unknown.
 		if (reserved) {
 			this.botPanel.disable();
-		}
-		else {
-			this.botPanel.enable();
-		}
-
-		// Unknown should update the panel without automatically focusing it.
-		if (character === 'Unknown') {
 			return;
 		}
 
+		this.botPanel.enable();
+
+		if (character === 'Unknown' || character === previousCharacter) {
+			return;
+		}
+
+		// Restore the bot panel if it was previously focused.
 		if (
-			character !== 'Unknown'
-			&& !reserved
+			this.activePanel === null
 			&& this.initialPanelId === this.botPanel.outfitManager.getName()
-			&& this.activePanel === null
 		) {
 			if (this.focus(this.botPanel)) {
 				this.botPanel.setMinimize(true);
@@ -361,15 +359,14 @@ export class OutfitPanelRegistry implements IPanelGrouper {
 			return;
 		}
 
-		// Preserve the initially restored panel during startup.
+		// Preserve the initial panel when the first character loads.
 		if (
 			this.initialPanelOpened
-			&& Date.now() < this.initializationDeadline
+			&& (previousCharacter === null || previousCharacter === 'Unknown')
 		) {
 			return;
 		}
 
-		this.focus(this.botPanel);
-		this.botPanel.setMinimize(true);
+		this.openBotPanel();
 	}
 }

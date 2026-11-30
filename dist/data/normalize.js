@@ -3,6 +3,7 @@ import { asBoolean, asObject, asStringRecord, ensureObject, notObject, resolvePo
 import { isNonEmptyString, isRecord } from "../util/narrowing.js";
 import { toSlotId } from "../util/normalize/slot.js";
 import { normalizeOutfitSnapshots } from "./mappings/OutfitCache.js";
+import { normalizeContextGroups } from "./normalization/context-groups.js";
 import { normalizeTraitAssignments } from "./normalization/trait.js";
 export function validatePresets(holder) {
     if (!holder || typeof holder !== 'object')
@@ -75,7 +76,10 @@ function normalizeLegacyOutfit(value) {
             value: v
         });
     });
-    return { slots };
+    return {
+        slots,
+        groups: normalizeContextGroups(undefined, slots)
+    };
 }
 function normalizeKind(kind) {
     if (typeof kind !== 'string')
@@ -133,7 +137,8 @@ export function normalizeOutfit(value) {
     }
     const raw = ensureObject(value, {
         slots: v => Array.isArray(v) ? v : [],
-        values: asStringRecord()
+        values: asStringRecord(),
+        groups: asObject({})
     });
     const slots = [];
     const seen = new Set();
@@ -156,7 +161,10 @@ export function normalizeOutfit(value) {
             value
         }));
     }
-    return { slots };
+    return {
+        slots,
+        groups: normalizeContextGroups(raw.groups, slots)
+    };
 }
 export function normalizeCharacterNotes(value) {
     const raw = asObject({})(value);

@@ -12,9 +12,7 @@ export class OutfitPanelRegistry {
         this.charPanels = new Map();
         this.activePanel = null;
         this.groupFocusBus = new MappedEventBus();
-        this.botAutoOpenTimer = null;
         this.initialPanelId = OutfitTracker.viewUIState().lastPanelId;
-        this.initializationDeadline = Date.now() + 2000;
         this.initialPanelOpened = false;
         this.lastCharacter = null;
         const globalPanels = [userPanel, botPanel];
@@ -214,41 +212,38 @@ export class OutfitPanelRegistry {
         if (!OutfitTracker.isAutoOpen().bot) {
             return false;
         }
-        this.focus(this.botPanel);
+        if (!this.focus(this.botPanel)) {
+            return false;
+        }
         this.botPanel.setMinimize(true);
         return true;
     }
     handleCharacterUpdate() {
         const character = this.botPanel.character;
         const reserved = this.charPanels.has(character);
-        const characterChanged = character !== this.lastCharacter;
+        const previousCharacter = this.lastCharacter;
         this.lastCharacter = character;
-        // Keep the bot panel available for Unknown.
         if (reserved) {
             this.botPanel.disable();
-        }
-        else {
-            this.botPanel.enable();
-        }
-        // Unknown should update the panel without automatically focusing it.
-        if (character === 'Unknown') {
             return;
         }
-        if (character !== 'Unknown'
-            && !reserved
-            && this.initialPanelId === this.botPanel.outfitManager.getName()
-            && this.activePanel === null) {
+        this.botPanel.enable();
+        if (character === 'Unknown' || character === previousCharacter) {
+            return;
+        }
+        // Restore the bot panel if it was previously focused.
+        if (this.activePanel === null
+            && this.initialPanelId === this.botPanel.outfitManager.getName()) {
             if (this.focus(this.botPanel)) {
                 this.botPanel.setMinimize(true);
             }
             return;
         }
-        // Preserve the initially restored panel during startup.
+        // Preserve the initial panel when the first character loads.
         if (this.initialPanelOpened
-            && Date.now() < this.initializationDeadline) {
+            && (previousCharacter === null || previousCharacter === 'Unknown')) {
             return;
         }
-        this.focus(this.botPanel);
-        this.botPanel.setMinimize(true);
+        this.openBotPanel();
     }
 }

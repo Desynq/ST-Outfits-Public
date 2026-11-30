@@ -94,8 +94,13 @@ export interface ContextSlotBase {
 
 export type ContextSlot = TextSlot | TraitSlot;
 
+export interface ContextGroup {
+	enabled: boolean;
+}
+
 export interface Outfit {
 	slots: ContextSlot[];
+	groups: Partial<Record<SlotKind, ContextGroup>>;
 }
 
 export interface CharacterNote {

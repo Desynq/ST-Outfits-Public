@@ -173,7 +173,8 @@ export class BaseSlotRenderer extends OutfitPanelContext {
             '.edit-slot',
             '.slot-presets-button',
             '.unequip-button',
-            '.slot-overflow-button'
+            '.slot-overflow-button',
+            '.context-button'
         ];
         for (const selector of selectors) {
             ctx.slotElement.querySelector(selector)?.remove();

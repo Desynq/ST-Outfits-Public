@@ -225,15 +225,24 @@ export class OutfitTabsRenderer {
 
 		// Construction
 		const expandTabsBtn = this.createExpandTabsBtn();
+		const activeTabHeader = el('div', {
+			className: 'active-tab-header',
+			text: this.currentTab.type === 'kind'
+				? formatKind(this.currentTab.kind)
+				: ''
+		});
 		const addTabBtn = this.createAddTabButton();
 
 		const systemTabListEl = createTabListEl('system-tab-list', [
 			expandTabsBtn,
-			...systemTabEls,
-			addTabBtn
+			activeTabHeader,
+			...systemTabEls
 		]);
 
-		const outfitTabListEl = createTabListEl('outfit-tab-list', kindTabEls);
+		const outfitTabListEl = createTabListEl('outfit-tab-list', [
+			...kindTabEls,
+			addTabBtn
+		]);
 
 		// Behavior binding
 		this.bindExpandTabsBtn(expandTabsBtn, outfitTabListEl);

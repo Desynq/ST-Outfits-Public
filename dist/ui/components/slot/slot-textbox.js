@@ -24,7 +24,6 @@ export class SlotTextbox {
         editCoordinator.beginEdit(this.textboxEl);
         this.rootEl.hidden = false;
         const scrollTop = ctx.scroller.scrollTop;
-        const rect = this.textboxEl.getBoundingClientRect();
         const originalValue = getOriginalText();
         const empty = isEmpty();
         const textarea = el('textarea', {
@@ -32,16 +31,8 @@ export class SlotTextbox {
             rows: 1,
             value: empty ? '' : originalValue,
         });
-        textarea.style.height = `${rect.height}px`;
         this.textboxEl.replaceWith(textarea);
         ctx.scroller.scrollTop = scrollTop;
-        const resizeTextarea = () => {
-            const prevScroll = ctx.scroller.scrollTop;
-            textarea.style.height = 'auto';
-            textarea.style.height = `${textarea.scrollHeight}px`;
-            ctx.scroller.scrollTop = prevScroll;
-        };
-        resizeTextarea();
         textarea.focus({ preventScroll: true });
         textarea.setSelectionRange(textarea.value.length, textarea.value.length);
         requestAnimationFrame(() => {
@@ -91,7 +82,14 @@ export class SlotTextbox {
                 text: 'Clear',
                 events: {
                     click: () => {
-                        commitText(getEmptyText());
+                        const emptyText = getEmptyText();
+                        const currentText = textarea.value.trim();
+                        if (currentText !== '' &&
+                            currentText !== emptyText &&
+                            !window.confirm('Are you sure you want to clear this text?')) {
+                            return;
+                        }
+                        commitText(emptyText);
                     }
                 },
                 parent: actionsLeftEl
@@ -102,10 +100,17 @@ export class SlotTextbox {
             className: 'slot-token-count',
             parent: actionsLeftEl
         });
-        const updateTokenCount = () => tokenCounter.textContent = `Tokens:\n${Math.ceil(textarea.value.length / 4)}`;
+        let lastTokenCount = -1;
+        const updateTokenCount = () => {
+            const count = Math.ceil(textarea.value.length / 4);
+            if (count === lastTokenCount) {
+                return;
+            }
+            lastTokenCount = count;
+            tokenCounter.textContent = `Tokens:\n${count}`;
+        };
         updateTokenCount();
         textarea.addEventListener('input', () => {
-            resizeTextarea();
             updateTokenCount();
         });
         const cancelBtn = el('button', {

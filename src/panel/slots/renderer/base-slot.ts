@@ -284,7 +284,8 @@ export abstract class BaseSlotRenderer<
 			'.edit-slot',
 			'.slot-presets-button',
 			'.unequip-button',
-			'.slot-overflow-button'
+			'.slot-overflow-button',
+			'.context-button'
 		];
 
 		for (const selector of selectors) {

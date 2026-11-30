@@ -6,6 +6,7 @@ import { normalizeOutfitSnapshots } from "./mappings/OutfitCache.js";
 import { CharacterNotes, ContextSlot, ContextSlotBase, ImageBlob, ImageRef, Outfit, OutfitCollection, OutfitImage, SlotCharacterNotes, SlotCondition, SlotConditionMap, SlotKind, TextSlot, TraitAssignment, TraitSlot } from "./model/Outfit.js";
 import { SettingsModel } from "./model/settings.js";
 import { SlotPreset } from "./model/SlotPreset.js";
+import { normalizeContextGroups } from "./normalization/context-groups.js";
 import { normalizeTraitAssignments } from "./normalization/trait.js";
 
 
@@ -102,7 +103,10 @@ function normalizeLegacyOutfit(value: any): Outfit {
 		}
 	);
 
-	return { slots };
+	return {
+		slots,
+		groups: normalizeContextGroups(undefined, slots)
+	};
 }
 
 function normalizeKind(kind: unknown): string {
@@ -176,7 +180,8 @@ export function normalizeOutfit(value: unknown): Outfit {
 
 	const raw = ensureObject(value, {
 		slots: v => Array.isArray(v) ? v : [],
-		values: asStringRecord()
+		values: asStringRecord(),
+		groups: asObject<Record<string, unknown>>({})
 	});
 
 	const slots: ContextSlot[] = [];
@@ -204,7 +209,10 @@ export function normalizeOutfit(value: unknown): Outfit {
 		}));
 	}
 
-	return { slots };
+	return {
+		slots,
+		groups: normalizeContextGroups(raw.groups, slots)
+	};
 }
 
 

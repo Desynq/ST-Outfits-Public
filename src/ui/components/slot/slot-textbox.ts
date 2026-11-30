@@ -63,7 +63,6 @@ export class SlotTextbox {
 		this.rootEl.hidden = false;
 
 		const scrollTop = ctx.scroller.scrollTop;
-		const rect = this.textboxEl.getBoundingClientRect();
 
 		const originalValue = getOriginalText();
 		const empty = isEmpty();
@@ -74,21 +73,9 @@ export class SlotTextbox {
 			value: empty ? '' : originalValue,
 		});
 
-		textarea.style.height = `${rect.height}px`;
 
 		this.textboxEl.replaceWith(textarea);
 		ctx.scroller.scrollTop = scrollTop;
-
-		const resizeTextarea = (): void => {
-			const prevScroll = ctx.scroller.scrollTop;
-
-			textarea.style.height = 'auto';
-			textarea.style.height = `${textarea.scrollHeight}px`;
-
-			ctx.scroller.scrollTop = prevScroll;
-		};
-
-		resizeTextarea();
 
 		textarea.focus({ preventScroll: true });
 		textarea.setSelectionRange(textarea.value.length, textarea.value.length);
@@ -150,7 +137,18 @@ export class SlotTextbox {
 				text: 'Clear',
 				events: {
 					click: () => {
-						commitText(getEmptyText());
+						const emptyText = getEmptyText();
+						const currentText = textarea.value.trim();
+
+						if (
+							currentText !== '' &&
+							currentText !== emptyText &&
+							!window.confirm('Are you sure you want to clear this text?')
+						) {
+							return;
+						}
+
+						commitText(emptyText);
 					}
 				},
 				parent: actionsLeftEl
@@ -164,13 +162,22 @@ export class SlotTextbox {
 			parent: actionsLeftEl
 		});
 
-		const updateTokenCount = (): string =>
-			tokenCounter.textContent = `Tokens:\n${Math.ceil(textarea.value.length / 4)}`;
+		let lastTokenCount = -1;
+
+		const updateTokenCount = (): void => {
+			const count = Math.ceil(textarea.value.length / 4);
+
+			if (count === lastTokenCount) {
+				return;
+			}
+
+			lastTokenCount = count;
+			tokenCounter.textContent = `Tokens:\n${count}`;
+		};
 
 		updateTokenCount();
 
 		textarea.addEventListener('input', () => {
-			resizeTextarea();
 			updateTokenCount();
 		});
 

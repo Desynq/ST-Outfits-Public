@@ -1004,6 +1004,7 @@
 .slot-editbox {
   flex: 1 1 auto;
   max-height: none;
+  field-sizing: content;
 }
 
 .slot-textbox {
@@ -1736,16 +1737,17 @@
   color: rgba(255, 255, 255, 0.6);
   transition: background-color 120ms ease, color 120ms ease;
 }
-
 .system-tab-list > .outfit-tab:hover {
   background-color: rgba(255, 255, 255, 0.25);
 }
-
 .system-tab-list > .outfit-tab.active {
   background-color: rgba(255, 255, 255, 0.15);
   color: #fff;
   font-weight: 700;
   text-shadow: 0 0 6px rgba(255, 255, 255, 0.5);
+}
+.system-tab-list .active-tab-header + * {
+  margin-left: auto;
 }
 
 .add-tab {
@@ -1765,6 +1767,20 @@
   line-height: 1;
   border-radius: 6px;
   background: rgba(255, 255, 255, 0.12);
+}
+
+.active-tab-header {
+  padding: 4px 8px;
+  font-size: 18px;
+  font-weight: 600;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.9);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.active-tab-header:empty {
+  display: none;
 }
 
 .outfit-preset {

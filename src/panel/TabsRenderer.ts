@@ -36,6 +36,11 @@ type RenameTabResult = {
 	newName: null;
 };
 
+interface OutfitTabElement {
+	readonly root: HTMLDivElement;
+	readonly button: HTMLButtonElement;
+}
+
 
 function formatKind(kind: string): string {
 	return kind;
@@ -48,7 +53,7 @@ export class OutfitTabsRenderer {
 		type: 'kind',
 		kind: 'Clothing'
 	};
-	private draggedTab: HTMLButtonElement | null = null;
+	private draggedTab: HTMLDivElement | null = null;
 	private expanded: boolean = false;
 	private scrollLeft: number = 0;
 
@@ -170,22 +175,22 @@ export class OutfitTabsRenderer {
 
 	private recreateTabs(tabsContainer: HTMLDivElement): void {
 		tabsContainer.innerHTML = '';
-		const tabEls: HTMLButtonElement[] = [];
-		const kindTabEls: HTMLButtonElement[] = [];
+		const tabEls: OutfitTabElement[] = [];
+		const kindTabEls: HTMLDivElement[] = [];
 
 		const kinds = this.outfitView.getSlotKinds();
 
 		for (const kind of kinds) {
 			const tab = this.createTab({ type: 'kind', kind });
 			tabEls.push(tab);
-			kindTabEls.push(tab);
+			kindTabEls.push(tab.root);
 		}
 
-		const systemTabEls: HTMLButtonElement[] = [];
+		const systemTabEls: HTMLDivElement[] = [];
 		const createSystemTabEl = (id: OutfitSystemTabId): void => {
 			const el = this.createTab({ type: 'system', id });
 			tabEls.push(el);
-			systemTabEls.push(el);
+			systemTabEls.push(el.root);
 		};
 
 		createSystemTabEl('outfits');
@@ -193,28 +198,25 @@ export class OutfitTabsRenderer {
 		createSystemTabEl('visibility');
 
 		for (const tabEl of tabEls) {
-			const kindTab = this.getKindTabFromElement(tabEl);
+			const kindTab = this.getKindTabFromElement(tabEl.root);
 
 			let clickListener: (e: MouseEvent) => void =
-				() => this.changeTab(tabEl);
+				() => this.changeTab(tabEl.root);
 
 			if (kindTab) {
-				this.addDragCapabilityToTab(tabEl);
+				this.addDragCapabilityToTab(tabEl.root);
 
 				if (this.currentTab.type === 'kind' && this.currentTab.kind === kindTab.kind) {
-					clickListener = () => this.tryRenameTab(tabEl);
+					clickListener = () => this.tryRenameTab(tabEl.root);
 				}
 			}
 
-			tabEl.addEventListener(
-				'click',
-				clickListener
-			);
+			tabEl.button.addEventListener('click', clickListener);
 		}
 
 
 
-		const createTabListEl = (token: string, elements: readonly HTMLButtonElement[]): HTMLDivElement => {
+		const createTabListEl = (token: string, elements: readonly HTMLElement[]): HTMLDivElement => {
 			const el = createElement('div', token);
 			el.tabIndex = 0;
 			el.append(...elements);
@@ -324,7 +326,7 @@ export class OutfitTabsRenderer {
 		});
 	}
 
-	private changeTab(clickedTab: HTMLButtonElement): void {
+	private changeTab(clickedTab: HTMLDivElement): void {
 		const tab = this.getTabFromElement(clickedTab);
 		if (!tab) {
 			throw new Error(`Invalid tab: ${clickedTab.outerHTML}`);
@@ -381,7 +383,7 @@ export class OutfitTabsRenderer {
 		return this.normalizeKindInput(raw);
 	}
 
-	private addDragCapabilityToTab(tab: HTMLButtonElement): void {
+	private addDragCapabilityToTab(tab: HTMLDivElement): void {
 		tab.addEventListener('dragstart', () => {
 			this.draggedTab = tab;
 			tab.classList.add('dragging');
@@ -435,46 +437,62 @@ export class OutfitTabsRenderer {
 		this.panel.saveAndRender();
 	}
 
-	private createTab(tab: OutfitTab): HTMLButtonElement {
-		const element = document.createElement('button');
-		element.classList.add('outfit-tab');
+	private createTab(tab: OutfitTab): OutfitTabElement {
 
-		if (this.tabsEqual(this.currentTab, tab)) {
-			element.classList.add('active');
-		}
+		const button = el('button', {
+			className: 'outfit-tab-button'
+		});
 
-		element.dataset.tabType = tab.type;
+		const root = el('div', {
+			className: 'outfit-tab',
+			children: [button]
+		});
+
+		root.classList.toggle(
+			'active',
+			this.tabsEqual(this.currentTab, tab)
+		);
+
+		root.dataset.tabType = tab.type;
+
 		switch (tab.type) {
 			case 'system':
-				this.configureSystemTab(element, tab.id);
+				this.configureSystemTab(root, button, tab.id);
 				break;
 			case 'kind':
-				element.dataset.kind = tab.kind;
-				element.textContent = formatKind(tab.kind);
-				element.draggable = true;
+				root.dataset.kind = tab.kind;
+				root.draggable = true;
+				button.textContent = formatKind(tab.kind);
 				break;
-			default: assertNever(tab);
+			default:
+				assertNever(tab);
 		}
 
-		return element;
+		return { root, button };
 	}
 
-	private configureSystemTab(element: HTMLButtonElement, tabId: OutfitSystemTabId): void {
-		element.dataset.tabId = tabId;
+	private configureSystemTab(
+		wrapper: HTMLDivElement,
+		button: HTMLButtonElement,
+		tabId: OutfitSystemTabId
+	): void {
+		wrapper.dataset.tabId = tabId;
+
 		switch (tabId) {
 			case 'outfits':
-				element.textContent = 'Presets';
-				element.classList.add('outfits-tab');
+				button.textContent = 'Presets';
+				wrapper.classList.add('outfits-tab');
 				break;
 			case 'cache':
-				element.textContent = 'Cache';
-				element.classList.add('cache-tab');
+				button.textContent = 'Cache';
+				wrapper.classList.add('cache-tab');
 				break;
 			case 'visibility':
-				element.textContent = 'Visibility';
-				element.classList.add('visibility-tab');
+				button.textContent = 'Visibility';
+				wrapper.classList.add('visibility-tab');
 				break;
-			default: assertNever(tabId);
+			default:
+				assertNever(tabId);
 		}
 	}
 

@@ -54,6 +54,9 @@
 		border-radius: 6px;
 		border-bottom-color: transparent;
 
+		outline: 1px solid rgba(255, 255, 255, 0.1);
+		outline-offset: -1px;
+
 		&.active {
 			background: rgba(255, 255, 255, 0.15);
 			border-bottom-color: transparent;
@@ -67,7 +70,6 @@
 .outfit-tab {
 	flex: 0 0 auto;
 	background: none;
-	border: none;
 	padding: 6px 3px;
 
 	font-size: 1.2rem;
@@ -79,6 +81,11 @@
 	cursor: pointer;
 
 	border: 2px solid transparent;
+
+	> .outfit-tab-button {
+		all: unset;
+		cursor: inherit;
+	}
 }
 
 .outfit-tab.active {
@@ -93,7 +100,7 @@
 
 .system-tab-list > .outfit-tab {
 	padding: 4px 8px;
-	font-size: 1em;
+	font-size: 18px;
 	line-height: 1;
 	border-radius: 6px;
 	background-color: rgba(255, 255, 255, 0.08);
@@ -118,18 +125,20 @@
 
 .add-tab {
 	margin-left: auto;
-	width: 4em;
+	width: 64px;
 
 	padding: 4px 8px;
-	font-size: 1em;
+	font-size: 18px;
 	line-height: 1;
 	border-radius: 6px;
 	background: rgba(255, 255, 255, 0.12);
 }
 
 .expand-tabs {
+	width: 48px;
+
 	padding: 4px 8px;
-	font-size: 1em;
+	font-size: 18px;
 	line-height: 1;
 	border-radius: 6px;
 	background: rgba(255, 255, 255, 0.12);

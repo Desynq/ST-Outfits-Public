@@ -115,27 +115,27 @@ export class OutfitTabsRenderer {
         for (const kind of kinds) {
             const tab = this.createTab({ type: 'kind', kind });
             tabEls.push(tab);
-            kindTabEls.push(tab);
+            kindTabEls.push(tab.root);
         }
         const systemTabEls = [];
         const createSystemTabEl = (id) => {
             const el = this.createTab({ type: 'system', id });
             tabEls.push(el);
-            systemTabEls.push(el);
+            systemTabEls.push(el.root);
         };
         createSystemTabEl('outfits');
         createSystemTabEl('cache');
         createSystemTabEl('visibility');
         for (const tabEl of tabEls) {
-            const kindTab = this.getKindTabFromElement(tabEl);
-            let clickListener = () => this.changeTab(tabEl);
+            const kindTab = this.getKindTabFromElement(tabEl.root);
+            let clickListener = () => this.changeTab(tabEl.root);
             if (kindTab) {
-                this.addDragCapabilityToTab(tabEl);
+                this.addDragCapabilityToTab(tabEl.root);
                 if (this.currentTab.type === 'kind' && this.currentTab.kind === kindTab.kind) {
-                    clickListener = () => this.tryRenameTab(tabEl);
+                    clickListener = () => this.tryRenameTab(tabEl.root);
                 }
             }
-            tabEl.addEventListener('click', clickListener);
+            tabEl.button.addEventListener('click', clickListener);
         }
         const createTabListEl = (token, elements) => {
             const el = createElement('div', token);
@@ -310,41 +310,46 @@ export class OutfitTabsRenderer {
         this.panel.saveAndRender();
     }
     createTab(tab) {
-        const element = document.createElement('button');
-        element.classList.add('outfit-tab');
-        if (this.tabsEqual(this.currentTab, tab)) {
-            element.classList.add('active');
-        }
-        element.dataset.tabType = tab.type;
+        const button = el('button', {
+            className: 'outfit-tab-button'
+        });
+        const root = el('div', {
+            className: 'outfit-tab',
+            children: [button]
+        });
+        root.classList.toggle('active', this.tabsEqual(this.currentTab, tab));
+        root.dataset.tabType = tab.type;
         switch (tab.type) {
             case 'system':
-                this.configureSystemTab(element, tab.id);
+                this.configureSystemTab(root, button, tab.id);
                 break;
             case 'kind':
-                element.dataset.kind = tab.kind;
-                element.textContent = formatKind(tab.kind);
-                element.draggable = true;
+                root.dataset.kind = tab.kind;
+                root.draggable = true;
+                button.textContent = formatKind(tab.kind);
                 break;
-            default: assertNever(tab);
+            default:
+                assertNever(tab);
         }
-        return element;
+        return { root, button };
     }
-    configureSystemTab(element, tabId) {
-        element.dataset.tabId = tabId;
+    configureSystemTab(wrapper, button, tabId) {
+        wrapper.dataset.tabId = tabId;
         switch (tabId) {
             case 'outfits':
-                element.textContent = 'Presets';
-                element.classList.add('outfits-tab');
+                button.textContent = 'Presets';
+                wrapper.classList.add('outfits-tab');
                 break;
             case 'cache':
-                element.textContent = 'Cache';
-                element.classList.add('cache-tab');
+                button.textContent = 'Cache';
+                wrapper.classList.add('cache-tab');
                 break;
             case 'visibility':
-                element.textContent = 'Visibility';
-                element.classList.add('visibility-tab');
+                button.textContent = 'Visibility';
+                wrapper.classList.add('visibility-tab');
                 break;
-            default: assertNever(tabId);
+            default:
+                assertNever(tabId);
         }
     }
     getTabFromElement(element) {

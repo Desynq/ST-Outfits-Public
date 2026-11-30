@@ -105,6 +105,7 @@ export class OutfitTabsRenderer {
 		}
 
 		this.currentTab = tab;
+		this.expanded = false;
 
 		OutfitTracker.viewUIState().setLastTab(
 			this.outfitManager.getName(),
@@ -211,6 +212,8 @@ export class OutfitTabsRenderer {
 			);
 		}
 
+
+
 		const createTabListEl = (token: string, elements: readonly HTMLButtonElement[]): HTMLDivElement => {
 			const el = createElement('div', token);
 			el.tabIndex = 0;
@@ -218,15 +221,23 @@ export class OutfitTabsRenderer {
 			return el;
 		};
 
-		const systemTabListEl = createTabListEl('system-tab-list', systemTabEls);
+		// Construction
+		const expandTabsBtn = this.createExpandTabsBtn();
+		const addTabBtn = this.createAddTabButton();
+
+		const systemTabListEl = createTabListEl('system-tab-list', [
+			expandTabsBtn,
+			...systemTabEls,
+			addTabBtn
+		]);
 
 		const outfitTabListEl = createTabListEl('outfit-tab-list', kindTabEls);
-		addHorizontalScroll(outfitTabListEl, 0.5);
 
-		systemTabListEl.append(
-			this.createAddTabButton(),
-			this.createExpandTabsBtn(outfitTabListEl)
-		);
+		// Behavior binding
+		this.bindExpandTabsBtn(expandTabsBtn, outfitTabListEl);
+		// addHorizontalScroll(outfitTabListEl, 0.5);
+
+
 
 		tabsContainer.append(
 			systemTabListEl,
@@ -236,23 +247,25 @@ export class OutfitTabsRenderer {
 		this.bindScroll(outfitTabListEl);
 	}
 
-	private createExpandTabsBtn(tabListEl: HTMLDivElement): HTMLButtonElement {
-		const btn = el('button', {
+	private createExpandTabsBtn(): HTMLButtonElement {
+		return el('button', {
 			className: 'outfit-tab expand-tabs'
 		});
+	}
 
+	private bindExpandTabsBtn(btn: HTMLButtonElement, tabListEl: HTMLDivElement): void {
 		const update = (): void => {
 			btn.textContent = this.expanded ? '▴' : '▾';
+			btn.setAttribute('aria-expanded', String(this.expanded));
 			tabListEl.classList.toggle('--expanded', this.expanded);
 		};
+
 		update();
 
 		btn.addEventListener('click', () => {
 			this.expanded = !this.expanded;
 			update();
 		});
-
-		return btn;
 	}
 
 	private setupDissipateBehavior(tabList: HTMLDivElement, tabEls: HTMLButtonElement[]): void {

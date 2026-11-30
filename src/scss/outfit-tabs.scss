@@ -1,11 +1,7 @@
 /* Tabs Navigation */
 .outfit-tabs {
-	display: grid;
-	grid-template-columns: auto 1fr auto;
-	grid-template-rows: auto auto;
-	grid-auto-flow: row;
-	row-gap: 6px;
-	column-gap: 12px;
+	position: relative;
+	z-index: 10;
 
 	padding: 0 4px;
 	margin-bottom: 8px;
@@ -15,49 +11,54 @@
 }
 
 .system-tab-list {
-	grid-column: 1 / span 2;
 	display: flex;
+	align-items: center;
 	gap: 12px;
-	align-self: start;
 
 	opacity: 0.8;
 }
 
 .outfit-tab-list {
-	grid-column: 1 / span 2;
+	position: absolute;
+	top: 100%;
+	inset-inline: 0;
 
-	display: flex;
-	flex-wrap: nowrap;
-	gap: 12px;
+	display: none;
+	flex-direction: column;
+	gap: 4px;
 
+	max-height: 80dvh;
+	overflow-x: hidden;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+
+	padding: 8px;
 	margin-top: 4px;
-	border-top: 2px solid rgba(255, 255, 255, 0.2);
 
-	overflow-x: auto;
-	overflow-y: hidden;
-	padding-bottom: 10px; /* 6px scrollbar + 4px breathing room */
-}
+	background: linear-gradient(180deg,
+			var(--panel-bg-1),
+			var(--panel-bg-2));
+	border: 1px solid var(--panel-border);
+	border-radius: 8px;
 
-.outfit-tab-list.--expanded {
-	flex-wrap: wrap;
-}
+	box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
 
-.outfit-tab-list::-webkit-scrollbar {
-	height: 6px;
-}
+	&.--expanded {
+		display: flex;
+	}
 
-.outfit-tab-list::-webkit-scrollbar-track {
-	background: rgba(0, 0, 0, 0.1);
-	border-radius: 3px;
-}
+	> .outfit-tab {
+		width: 100%;
+		padding: 10px 12px;
+		text-align: left;
+		border-radius: 6px;
+		border-bottom-color: transparent;
 
-.outfit-tab-list::-webkit-scrollbar-thumb {
-	background: rgba(255, 255, 255, 0.2);
-	border-radius: 3px;
-}
-
-.outfit-tab-list::-webkit-scrollbar-thumb:hover {
-	background: rgba(255, 255, 255, 0.3);
+		&.active {
+			background: rgba(255, 255, 255, 0.15);
+			border-bottom-color: transparent;
+		}
+	}
 }
 
 
@@ -89,6 +90,7 @@
 }
 
 
+
 .system-tab-list > .outfit-tab {
 	padding: 4px 8px;
 	font-size: 1em;
@@ -112,15 +114,6 @@
 	text-shadow: 0 0 6px rgba(255, 255, 255, 0.5);
 }
 
-
-
-.outfit-tab-list > .outfit-tab {
-	border-bottom-color: rgba(255, 255, 255, 0.25);
-}
-
-.outfit-tab-list > .outfit-tab.active {
-	border-bottom-color: #fff;
-}
 
 
 .add-tab {

@@ -1,6 +1,6 @@
 import { OutfitTracker } from "../data/tracker.js";
 import { assertNever } from "../shared.js";
-import { addHorizontalScroll, createElement, el } from "../util/ElementHelper.js";
+import { createElement, el } from "../util/ElementHelper.js";
 import { toSlotId } from "../util/normalize/slot.js";
 import { CacheTab } from "./tab/CacheTab.js";
 import { OutfitsTab } from "./tab/OutfitsTab.js";
@@ -56,6 +56,7 @@ export class OutfitTabsRenderer {
             return;
         }
         this.currentTab = tab;
+        this.expanded = false;
         OutfitTracker.viewUIState().setLastTab(this.outfitManager.getName(), this.getActiveTabId());
         this.outfitManager.saveSettings();
         if (render) {
@@ -142,19 +143,30 @@ export class OutfitTabsRenderer {
             el.append(...elements);
             return el;
         };
-        const systemTabListEl = createTabListEl('system-tab-list', systemTabEls);
+        // Construction
+        const expandTabsBtn = this.createExpandTabsBtn();
+        const addTabBtn = this.createAddTabButton();
+        const systemTabListEl = createTabListEl('system-tab-list', [
+            expandTabsBtn,
+            ...systemTabEls,
+            addTabBtn
+        ]);
         const outfitTabListEl = createTabListEl('outfit-tab-list', kindTabEls);
-        addHorizontalScroll(outfitTabListEl, 0.5);
-        systemTabListEl.append(this.createAddTabButton(), this.createExpandTabsBtn(outfitTabListEl));
+        // Behavior binding
+        this.bindExpandTabsBtn(expandTabsBtn, outfitTabListEl);
+        // addHorizontalScroll(outfitTabListEl, 0.5);
         tabsContainer.append(systemTabListEl, outfitTabListEl);
         this.bindScroll(outfitTabListEl);
     }
-    createExpandTabsBtn(tabListEl) {
-        const btn = el('button', {
+    createExpandTabsBtn() {
+        return el('button', {
             className: 'outfit-tab expand-tabs'
         });
+    }
+    bindExpandTabsBtn(btn, tabListEl) {
         const update = () => {
             btn.textContent = this.expanded ? '▴' : '▾';
+            btn.setAttribute('aria-expanded', String(this.expanded));
             tabListEl.classList.toggle('--expanded', this.expanded);
         };
         update();
@@ -162,7 +174,6 @@ export class OutfitTabsRenderer {
             this.expanded = !this.expanded;
             update();
         });
-        return btn;
     }
     setupDissipateBehavior(tabList, tabEls) {
         tabList.addEventListener('focusin', () => {

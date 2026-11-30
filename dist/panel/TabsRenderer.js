@@ -18,6 +18,7 @@ export class OutfitTabsRenderer {
         };
         this.draggedTab = null;
         this.expanded = false;
+        this.scrollLeft = 0;
         this.outfitsTab = new OutfitsTab(this.panel);
         this.cacheTab = new CacheTab(this.panel);
         this.visibilityTab = new VisibilityTab(this.panel, formatKind);
@@ -106,7 +107,6 @@ export class OutfitTabsRenderer {
         this.panel.renderTabsAndActiveContent();
     }
     recreateTabs(tabsContainer) {
-        const restoreScroll = this.captureScroll(tabsContainer);
         tabsContainer.innerHTML = '';
         const tabEls = [];
         const kindTabEls = [];
@@ -147,7 +147,7 @@ export class OutfitTabsRenderer {
         addHorizontalScroll(outfitTabListEl, 0.5);
         systemTabListEl.append(this.createAddTabButton(), this.createExpandTabsBtn(outfitTabListEl));
         tabsContainer.append(systemTabListEl, outfitTabListEl);
-        restoreScroll?.(outfitTabListEl);
+        this.bindScroll(outfitTabListEl);
     }
     createExpandTabsBtn(tabListEl) {
         const btn = el('button', {
@@ -188,15 +188,23 @@ export class OutfitTabsRenderer {
             tabList.addEventListener('transitionend', onTransitionEnd);
         });
     }
-    captureScroll(tabsContainer) {
-        const tabList = tabsContainer.querySelector('.outfit-tab-list');
-        if (tabList) {
-            const prevScroll = tabList.scrollLeft;
-            return (el) => requestAnimationFrame(() => {
-                el.scrollLeft = prevScroll;
-            });
+    bindScroll(el) {
+        const scrollLeft = this.scrollLeft;
+        el.addEventListener('scroll', () => {
+            if (!el.isConnected) {
+                return;
+            }
+            this.scrollLeft = el.scrollLeft;
+        }, { passive: true });
+        if (scrollLeft === 0) {
+            return;
         }
-        return null;
+        requestAnimationFrame(() => {
+            if (!el.isConnected) {
+                return;
+            }
+            el.scrollLeft = scrollLeft;
+        });
     }
     changeTab(clickedTab) {
         const tab = this.getTabFromElement(clickedTab);

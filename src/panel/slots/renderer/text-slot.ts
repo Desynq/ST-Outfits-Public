@@ -118,7 +118,7 @@ export class TextSlotRenderer extends BaseSlotRenderer<TextSlotState> {
 				}
 
 				set(event.valueEl);
-				observer.update();
+				// observer.update();
 			});
 		};
 

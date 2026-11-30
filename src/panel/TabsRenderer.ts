@@ -50,6 +50,7 @@ export class OutfitTabsRenderer {
 	};
 	private draggedTab: HTMLButtonElement | null = null;
 	private expanded: boolean = false;
+	private scrollLeft: number = 0;
 
 	private readonly outfitsTab: OutfitsTab;
 	private readonly cacheTab: CacheTab;
@@ -167,8 +168,6 @@ export class OutfitTabsRenderer {
 	}
 
 	private recreateTabs(tabsContainer: HTMLDivElement): void {
-		const restoreScroll = this.captureScroll(tabsContainer);
-
 		tabsContainer.innerHTML = '';
 		const tabEls: HTMLButtonElement[] = [];
 		const kindTabEls: HTMLButtonElement[] = [];
@@ -234,7 +233,7 @@ export class OutfitTabsRenderer {
 			outfitTabListEl,
 		);
 
-		restoreScroll?.(outfitTabListEl);
+		this.bindScroll(outfitTabListEl);
 	}
 
 	private createExpandTabsBtn(tabListEl: HTMLDivElement): HTMLButtonElement {
@@ -288,16 +287,28 @@ export class OutfitTabsRenderer {
 		});
 	}
 
-	private captureScroll(tabsContainer: HTMLDivElement): ((el: HTMLElement) => void) | null {
-		const tabList = tabsContainer.querySelector<HTMLDivElement>('.outfit-tab-list');
-		if (tabList) {
-			const prevScroll = tabList.scrollLeft;
-			return (el: HTMLElement) => requestAnimationFrame(() => {
-				el.scrollLeft = prevScroll;
-			});
+	private bindScroll(el: HTMLElement): void {
+		const scrollLeft = this.scrollLeft;
+
+		el.addEventListener('scroll', () => {
+			if (!el.isConnected) {
+				return;
+			}
+
+			this.scrollLeft = el.scrollLeft;
+		}, { passive: true });
+
+		if (scrollLeft === 0) {
+			return;
 		}
 
-		return null;
+		requestAnimationFrame(() => {
+			if (!el.isConnected) {
+				return;
+			}
+
+			el.scrollLeft = scrollLeft;
+		});
 	}
 
 	private changeTab(clickedTab: HTMLButtonElement): void {

@@ -67,7 +67,7 @@ export class TextSlotRenderer extends BaseSlotRenderer {
                     return;
                 }
                 set(event.valueEl);
-                observer.update();
+                // observer.update();
             });
         };
         updateOnRender(this.chatNoteFactory, el => noteEl = el);

@@ -116,11 +116,16 @@ export class SlotTextboxFactory extends OutfitPanelContext {
         };
     }
     setCollapsedMaxHeight(valueEl, height) {
+        const prop = '--collapsed-max-height';
+        const next = height === null ? '' : `${height}px`;
+        if (valueEl.style.getPropertyValue(prop) === next) {
+            return;
+        }
         if (height === null) {
-            valueEl.style.removeProperty('--collapsed-max-height');
+            valueEl.style.removeProperty(prop);
         }
         else {
-            valueEl.style.setProperty('--collapsed-max-height', `${height}px`);
+            valueEl.style.setProperty(prop, next);
         }
         triggerAfterTransition(valueEl, 'max-height', () => this.updateOverflowState(valueEl));
     }

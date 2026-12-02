@@ -9,12 +9,15 @@ import { MutableSlotView } from "./MutableSlotView.js";
 export class OutfitView {
 
 	protected slotView: MutableSlotView;
+	// TODO: Add a MutableOutfitGroupsView
+	protected groups: Outfit['groups'];
 
 	public constructor(
 		protected outfitName: string,
 		outfit: Outfit
 	) {
 		this.slotView = new MutableSlotView(outfit.slots);
+		this.groups = outfit.groups;
 	}
 
 	public get slots(): readonly Readonly<ContextSlot>[] {
@@ -163,7 +166,8 @@ export class OutfitView {
 	public snapshot(): OutfitSnapshot {
 		return {
 			slots: this.slots.map(s => ({ ...s })),
-			values: { ...this.values }
+			values: { ...this.values },
+			groups: { ...this.groups },
 		};
 	}
 }

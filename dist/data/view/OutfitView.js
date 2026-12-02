@@ -7,6 +7,7 @@ export class OutfitView {
     constructor(outfitName, outfit) {
         this.outfitName = outfitName;
         this.slotView = new MutableSlotView(outfit.slots);
+        this.groups = outfit.groups;
     }
     get slots() {
         return this.slotView.slots;
@@ -105,7 +106,8 @@ export class OutfitView {
     snapshot() {
         return {
             slots: this.slots.map(s => ({ ...s })),
-            values: { ...this.values }
+            values: { ...this.values },
+            groups: { ...this.groups },
         };
     }
 }

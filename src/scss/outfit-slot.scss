@@ -94,7 +94,9 @@
 
 .slot-label-row {
 	display: flex;
-	align-items: center;
+	align-items: flex-start;
+	min-width: 0;
+	max-width: 100%;
 }
 
 
@@ -120,9 +122,11 @@
 	color: rgba(240, 240, 240, 0.9);
 
 	line-height: 1.2;
-	white-space: nowrap;
-	overflow: hidden;
-	text-overflow: ellipsis;
+	white-space: normal;
+	overflow-wrap: break-word;
+	word-break: normal;
+	text-overflow: clip;
+	min-width: 0;
 }
 
 .slot-name {
@@ -149,30 +153,26 @@
 	}
 }
 
-.slot-name::after {
-	content: attr(data-text);
-	position: absolute;
-	left: 0;
-	top: 0;
-	width: 0%;
-	overflow: hidden;
-	white-space: nowrap;
+.slot-name {
+	&::after {
+		content: attr(data-text);
+		position: absolute;
+		inset: 0;
+		white-space: inherit;
+		overflow-wrap: inherit;
+		pointer-events: none;
 
-	color: rgba(200, 200, 200, 0.6);
-	pointer-events: none;
-}
-
-.slot-name.tap-armed::after {
-	animation: tapSweep var(--tap-delay, 200ms) linear forwards;
-}
-
-@keyframes tapSweep {
-	from {
-		width: 0%;
+		color: rgba(200, 200, 200, 0.6);
+		clip-path: inset(0 100% 0 0);
+		transition: clip-path var(--tap-delay, 200ms) linear;
 	}
 
-	to {
-		width: 100%;
+	&.tap-armed::after {
+		clip-path: inset(0);
+	}
+
+	.outfit-slot.--disabled &::after {
+		color: rgba(240, 240, 240, 0.9);
 	}
 }
 

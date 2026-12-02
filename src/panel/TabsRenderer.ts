@@ -7,9 +7,9 @@ import { PanelType } from "../types/maps.js";
 import { addHorizontalScroll, createElement, el } from "../util/ElementHelper.js";
 import { toSlotId } from "../util/normalize/slot.js";
 import { OutfitTabsHost } from "./OutfitTabsHost.js";
-import { CacheTab } from "./tab/CacheTab.js";
-import { OutfitsTab } from "./tab/OutfitsTab.js";
-import { VisibilityTab } from "./tab/VisibilityTab.js";
+import { CacheTab } from "./content/CacheTab.js";
+import { OutfitsTab } from "./content/OutfitsTab.js";
+import { VisibilityTab } from "./content/VisibilityTab.js";
 
 const OUTFIT_SYSTEM_TAB_IDS = ['outfits', 'cache', 'visibility'] as const;
 type OutfitSystemTabId = typeof OUTFIT_SYSTEM_TAB_IDS[number];

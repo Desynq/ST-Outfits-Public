@@ -18,7 +18,7 @@ import { OutfitSlotsHost } from "./OutfitSlotsHost.js";
 import { OutfitTabsHost } from "./OutfitTabsHost.js";
 import { IPanelGrouper } from "./PanelRegistry.js";
 import { SlotsRenderer } from "./SlotsRenderer.js";
-import { OutfitTab, OutfitTabsRenderer as TabsRenderer } from "./TabsRenderer.js";
+import { OutfitTab, OutfitTabsRenderer as TabsRenderer } from "./navigation/TabsRenderer.js";
 
 export interface DropPacket {
 	mode: LayoutMode;

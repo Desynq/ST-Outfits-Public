@@ -10,7 +10,7 @@ import { invariant } from "../util/error.js";
 import { EventBus } from "../util/EventBus.js";
 import { ResourceCleaner } from "./Disposer.js";
 import { SlotsRenderer } from "./SlotsRenderer.js";
-import { OutfitTabsRenderer as TabsRenderer } from "./TabsRenderer.js";
+import { OutfitTabsRenderer as TabsRenderer } from "./navigation/TabsRenderer.js";
 export class OutfitPanel {
     constructor(outfitManager) {
         this.outfitManager = outfitManager;

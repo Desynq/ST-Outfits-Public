@@ -1,15 +1,15 @@
-import { SlotKind } from "../data/model/Outfit.js";
-import { OutfitTracker } from "../data/tracker.js";
-import { MutableOutfitView } from "../data/view/MutableOutfitView.js";
-import { OutfitManager } from "../manager/OutfitManager.js";
-import { assertNever } from "../shared.js";
-import { PanelType } from "../types/maps.js";
-import { addHorizontalScroll, createElement, el } from "../util/ElementHelper.js";
-import { toSlotId } from "../util/normalize/slot.js";
-import { OutfitTabsHost } from "./OutfitTabsHost.js";
-import { CacheTab } from "./content/CacheTab.js";
-import { OutfitsTab } from "./content/OutfitsTab.js";
-import { VisibilityTab } from "./content/VisibilityTab.js";
+import { SlotKind } from "../../data/model/Outfit.js";
+import { OutfitTracker } from "../../data/tracker.js";
+import { MutableOutfitView } from "../../data/view/MutableOutfitView.js";
+import { OutfitManager } from "../../manager/OutfitManager.js";
+import { assertNever } from "../../shared.js";
+import { PanelType } from "../../types/maps.js";
+import { addHorizontalScroll, createElement, el } from "../../util/ElementHelper.js";
+import { toSlotId } from "../../util/normalize/slot.js";
+import { OutfitTabsHost } from "../OutfitTabsHost.js";
+import { CacheTab } from "../content/CacheTab.js";
+import { OutfitsTab } from "../content/OutfitsTab.js";
+import { VisibilityTab } from "../content/VisibilityTab.js";
 
 const OUTFIT_SYSTEM_TAB_IDS = ['outfits', 'cache', 'visibility'] as const;
 type OutfitSystemTabId = typeof OUTFIT_SYSTEM_TAB_IDS[number];

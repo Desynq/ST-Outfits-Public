@@ -52,6 +52,15 @@ export class OutfitView {
 		return this.slots.filter(s => s.kind === kind);
 	}
 
+
+	public isKindEnabled(kind: SlotKind): boolean {
+		return this.groups[kind]?.enabled ?? true;
+	}
+
+
+
+
+
 	public mapSlots<T>(
 		map: (slot: Readonly<ContextSlot>) => T,
 		filter?: (

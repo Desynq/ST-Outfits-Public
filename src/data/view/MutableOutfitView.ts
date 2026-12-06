@@ -65,6 +65,19 @@ export class MutableOutfitView extends OutfitView {
 
 
 
+	// Kind Group
+	public setKindEnabled(kind: SlotKind, enabled: boolean): void {
+		const group = this.groups[kind] ??= { enabled: true };
+		group.enabled = enabled;
+	}
+
+	public toggleKind(kind: SlotKind): void {
+		this.setKindEnabled(kind, !this.isKindEnabled(kind));
+	}
+
+
+
+
 	public attachImage(id: string, tag: string, blobKey: string): AttachImageResult {
 		return this.slotView.attachImage(id, tag, blobKey);
 	}

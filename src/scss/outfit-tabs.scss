@@ -13,8 +13,11 @@
 
 
 
-
-.outfit-tab {
+.outfit-tab-button,
+.outfit-tab-toggle,
+.system-tab,
+.expand-tabs,
+.add-tab {
 	box-sizing: border-box;
 
 	display: flex;
@@ -53,7 +56,8 @@
 
 	opacity: 0.8;
 
-	> .outfit-tab {
+	> .system-tab,
+	> .expand-tabs {
 		padding: 4px 8px;
 		line-height: 1.25;
 
@@ -171,7 +175,7 @@
 		display: flex;
 	}
 
-	> .outfit-tab {
+	> .add-tab {
 		justify-content: start;
 		width: 100%;
 		padding: 10px 12px;
@@ -182,15 +186,62 @@
 		outline: 1px solid rgba(255, 255, 255, 0.1);
 		outline-offset: -1px;
 
+		background: rgba(255, 255, 255, 0.12);
+	}
 
-		&.add-tab {
-			background: rgba(255, 255, 255, 0.12);
-		}
+	> .outfit-tab {
+		display: flex;
+		align-items: stretch;
+		width: 100%;
+		min-width: 0;
 
+		border-radius: 6px;
+		overflow: hidden;
+
+		outline: 1px solid rgba(255, 255, 255, 0.1);
+		outline-offset: -1px;
 
 		&.active {
 			background: rgba(255, 255, 255, 0.15);
-			border-bottom-color: transparent;
+
+			> .outfit-tab-button {
+				color: #fff;
+			}
+		}
+
+		&.disabled {
+			> button {
+				opacity: 0.45;
+			}
+		}
+
+		> button {
+			margin: 0;
+			border: none;
+			border-radius: 0;
+
+			&:hover {
+				background: rgba(255, 255, 255, 0.08);
+			}
+		}
+
+		> .outfit-tab-button {
+			flex: 1;
+			min-width: 0;
+			display: block;
+
+			padding: 10px 12px;
+			text-align: left;
+
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+
+		> .outfit-tab-toggle {
+			flex: 0 0 48px;
+
+			border-left: 1px solid rgba(255, 255, 255, 0.1);
 		}
 	}
 }

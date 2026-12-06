@@ -21,6 +21,7 @@ export class BaseSlotRenderer extends OutfitPanelContext {
             classes: [
                 slot.enabled && !slot.equipped && '--unequipped',
                 !slot.enabled && '--disabled',
+                !this.outfitView.isKindEnabled(slot.kind) && '--group-disabled',
                 isSlotBlocked(slot.raw, this.outfitView.slots) && '--blocked'
             ]
         });

@@ -53,7 +53,11 @@ export class OutfitManager {
         return 'success';
     }
     buildSlotSummariesFromKind(kind) {
-        return this.outfit.mapSlots(s => this.formatSlotSummary(s), (s, arr) => s.kind === kind && s.enabled && !isSlotBlocked(s, arr));
+        const outfitView = this.getOutfitView();
+        return outfitView.mapSlots(s => this.formatSlotSummary(s), (s, arr) => s.kind === kind
+            && s.enabled
+            && outfitView.isKindEnabled(kind)
+            && !isSlotBlocked(s, arr));
     }
     formatSlotSummary(s) {
         const chatNote = ChatOutfitStorage.getNote(this.getName(), s.id);
@@ -74,7 +78,10 @@ export class OutfitManager {
         return resolveKindMacros(parts.join(`\n\n`), s.kind);
     }
     getVisibleSlotMap() {
-        return this.getOutfitView().getSlotValueMap((s, arr) => s.enabled && !isSlotBlocked(s, arr));
+        const outfitView = this.getOutfitView();
+        return outfitView.getSlotValueMap((s, arr) => s.enabled
+            && outfitView.isKindEnabled(s.kind)
+            && !isSlotBlocked(s, arr));
     }
     clearSummaries() {
         this.summaryMacros.clear();

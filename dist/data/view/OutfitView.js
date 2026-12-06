@@ -33,6 +33,9 @@ export class OutfitView {
     getSlotsFromKind(kind) {
         return this.slots.filter(s => s.kind === kind);
     }
+    isKindEnabled(kind) {
+        return this.groups[kind]?.enabled ?? true;
+    }
     mapSlots(map, filter) {
         const out = {};
         for (const slot of this.slots) {

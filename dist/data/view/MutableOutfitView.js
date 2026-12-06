@@ -40,6 +40,14 @@ export class MutableOutfitView extends OutfitView {
     moveToKind(id, kind) {
         return this.slotView.moveToKind(id, kind);
     }
+    // Kind Group
+    setKindEnabled(kind, enabled) {
+        const group = this.groups[kind] ??= { enabled: true };
+        group.enabled = enabled;
+    }
+    toggleKind(kind) {
+        this.setKindEnabled(kind, !this.isKindEnabled(kind));
+    }
     attachImage(id, tag, blobKey) {
         return this.slotView.attachImage(id, tag, blobKey);
     }

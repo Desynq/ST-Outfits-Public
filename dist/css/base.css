@@ -1660,7 +1660,11 @@
   border-radius: 0;
 }
 
-.outfit-tab {
+.outfit-tab-button,
+.outfit-tab-toggle,
+.system-tab,
+.expand-tabs,
+.add-tab {
   box-sizing: border-box;
   display: flex;
   flex: 0 0 auto;
@@ -1676,10 +1680,18 @@
   cursor: pointer;
   border: 2px solid transparent;
 }
-.outfit-tab.active {
+.outfit-tab-button.active,
+.outfit-tab-toggle.active,
+.system-tab.active,
+.expand-tabs.active,
+.add-tab.active {
   color: #fff;
 }
-.outfit-tab:hover {
+.outfit-tab-button:hover,
+.outfit-tab-toggle:hover,
+.system-tab:hover,
+.expand-tabs:hover,
+.add-tab:hover {
   color: rgba(255, 255, 255, 0.85);
 }
 
@@ -1689,7 +1701,8 @@
   gap: 12px;
   opacity: 0.8;
 }
-.system-tab-list > .outfit-tab {
+.system-tab-list > .system-tab,
+.system-tab-list > .expand-tabs {
   padding: 4px 8px;
   line-height: 1.25;
   border-radius: 6px;
@@ -1697,14 +1710,17 @@
   color: rgba(255, 255, 255, 0.6);
   transition: background-color 120ms ease, color 120ms ease;
 }
-.system-tab-list > .outfit-tab.expand-tabs {
+.system-tab-list > .system-tab.expand-tabs,
+.system-tab-list > .expand-tabs.expand-tabs {
   width: 48px;
   background: rgba(255, 255, 255, 0.12);
 }
-.system-tab-list > .outfit-tab:hover {
+.system-tab-list > .system-tab:hover,
+.system-tab-list > .expand-tabs:hover {
   background-color: rgba(255, 255, 255, 0.25);
 }
-.system-tab-list > .outfit-tab.active {
+.system-tab-list > .system-tab.active,
+.system-tab-list > .expand-tabs.active {
   background-color: rgba(255, 255, 255, 0.15);
   color: #fff;
   font-weight: 700;
@@ -1779,7 +1795,7 @@
 .outfit-tab-list.--expanded {
   display: flex;
 }
-.outfit-tab-list > .outfit-tab {
+.outfit-tab-list > .add-tab {
   justify-content: start;
   width: 100%;
   padding: 10px 12px;
@@ -1788,13 +1804,48 @@
   border-bottom-color: transparent;
   outline: 1px solid rgba(255, 255, 255, 0.1);
   outline-offset: -1px;
-}
-.outfit-tab-list > .outfit-tab.add-tab {
   background: rgba(255, 255, 255, 0.12);
+}
+.outfit-tab-list > .outfit-tab {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  min-width: 0;
+  border-radius: 6px;
+  overflow: hidden;
+  outline: 1px solid rgba(255, 255, 255, 0.1);
+  outline-offset: -1px;
 }
 .outfit-tab-list > .outfit-tab.active {
   background: rgba(255, 255, 255, 0.15);
-  border-bottom-color: transparent;
+}
+.outfit-tab-list > .outfit-tab.active > .outfit-tab-button {
+  color: #fff;
+}
+.outfit-tab-list > .outfit-tab.disabled > button {
+  opacity: 0.45;
+}
+.outfit-tab-list > .outfit-tab > button {
+  margin: 0;
+  border: none;
+  border-radius: 0;
+}
+.outfit-tab-list > .outfit-tab > button:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+.outfit-tab-list > .outfit-tab > .outfit-tab-button {
+  flex: 1;
+  min-width: 0;
+  display: block;
+  padding: 10px 12px;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.outfit-tab-list > .outfit-tab > .outfit-tab-toggle {
+  flex: 0 0 48px;
+  border-left: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .outfit-preset {
@@ -2473,6 +2524,11 @@
   padding-right: 4px;
   min-height: 0;
   gap: 6px;
+  transition: filter 200ms ease, opacity 200ms ease;
+}
+.outfit-panel:has(.outfit-tab.active.disabled) .outfit-content {
+  filter: grayscale(0.5);
+  opacity: 0.5;
 }
 
 .system-tab-button {

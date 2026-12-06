@@ -1,4 +1,4 @@
-import { ContextSlot, TextSlot } from "../data/model/Outfit.js";
+import { ContextSlot, Outfit, TextSlot } from "../data/model/Outfit.js";
 
 
 export function isSlotBlocked(slot: Readonly<ContextSlot>, slots: readonly Readonly<ContextSlot>[]): boolean {

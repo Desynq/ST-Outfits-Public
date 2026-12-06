@@ -1,10 +1,10 @@
 import { OutfitTracker } from "../../data/tracker.js";
 import { assertNever } from "../../shared.js";
-import { createElement, el } from "../../util/ElementHelper.js";
-import { toSlotId } from "../../util/normalize/slot.js";
+import { el } from "../../util/ElementHelper.js";
 import { CacheTab } from "../content/CacheTab.js";
 import { OutfitsTab } from "../content/OutfitsTab.js";
 import { VisibilityTab } from "../content/VisibilityTab.js";
+import { ContextGroupNavigation } from "./ContextGroups.js";
 const OUTFIT_SYSTEM_TAB_IDS = ['outfits', 'cache', 'visibility'];
 function formatKind(kind) {
     return kind;
@@ -16,9 +16,14 @@ export class OutfitTabsRenderer {
             type: 'kind',
             kind: 'Clothing'
         };
-        this.draggedTab = null;
-        this.expanded = false;
-        this.scrollLeft = 0;
+        this.contextGroupNav = new ContextGroupNavigation(this.panel, {
+            onSelect: kind => {
+                this.setActiveTab({ type: 'kind', kind });
+            },
+            onRename: kind => {
+                this.currentTab = { type: 'kind', kind };
+            }
+        });
         this.outfitsTab = new OutfitsTab(this.panel);
         this.cacheTab = new CacheTab(this.panel);
         this.visibilityTab = new VisibilityTab(this.panel, formatKind);
@@ -56,7 +61,7 @@ export class OutfitTabsRenderer {
             return;
         }
         this.currentTab = tab;
-        this.expanded = false;
+        this.contextGroupNav.collapse();
         OutfitTracker.viewUIState().setLastTab(this.outfitManager.getName(), this.getActiveTabId());
         this.outfitManager.saveSettings();
         if (render) {
@@ -108,235 +113,41 @@ export class OutfitTabsRenderer {
         this.panel.renderTabsAndActiveContent();
     }
     recreateTabs(tabsContainer) {
-        tabsContainer.innerHTML = '';
-        const tabEls = [];
-        const kindTabEls = [];
-        const kinds = this.outfitView.getSlotKinds();
-        for (const kind of kinds) {
-            const tab = this.createTab({ type: 'kind', kind });
-            tabEls.push(tab);
-            kindTabEls.push(tab);
-        }
-        const systemTabEls = [];
-        const createSystemTabEl = (id) => {
-            const el = this.createTab({ type: 'system', id });
-            tabEls.push(el);
-            systemTabEls.push(el);
-        };
-        createSystemTabEl('outfits');
-        createSystemTabEl('cache');
-        createSystemTabEl('visibility');
-        for (const tabEl of tabEls) {
-            const kindTab = this.getKindTabFromElement(tabEl);
-            let clickListener = () => this.changeTab(tabEl);
-            if (kindTab) {
-                this.addDragCapabilityToTab(tabEl);
-                if (this.currentTab.type === 'kind' && this.currentTab.kind === kindTab.kind) {
-                    clickListener = () => this.tryRenameTab(tabEl);
-                }
-            }
-            tabEl.addEventListener('click', clickListener);
-        }
-        const createTabListEl = (token, elements) => {
-            const el = createElement('div', token);
-            el.tabIndex = 0;
-            el.append(...elements);
-            return el;
-        };
-        // Construction
-        const expandTabsBtn = this.createExpandTabsBtn();
-        const activeTabHeader = el('div', {
-            className: 'active-tab-header',
-            text: this.currentTab.type === 'kind'
-                ? formatKind(this.currentTab.kind)
-                : ''
+        const activeKind = this.currentTab.type === 'kind'
+            ? this.currentTab.kind
+            : null;
+        const { list, expandButton } = this.contextGroupNav.render(activeKind);
+        const systemTabList = el('div', {
+            className: 'system-tab-list',
+            tabIndex: 0,
+            children: [
+                expandButton,
+                el('div', {
+                    className: 'active-tab-header',
+                    text: activeKind ?? ''
+                }),
+                ...OUTFIT_SYSTEM_TAB_IDS.map(id => this.createSystemTab(id))
+            ]
         });
-        const addTabBtn = this.createAddTabButton();
-        const systemTabListEl = createTabListEl('system-tab-list', [
-            expandTabsBtn,
-            activeTabHeader,
-            ...systemTabEls
-        ]);
-        const outfitTabListEl = createTabListEl('outfit-tab-list', [
-            ...kindTabEls,
-            addTabBtn
-        ]);
-        // Behavior binding
-        this.bindExpandTabsBtn(expandTabsBtn, outfitTabListEl);
-        // addHorizontalScroll(outfitTabListEl, 0.5);
-        tabsContainer.append(systemTabListEl, outfitTabListEl);
-        this.bindScroll(outfitTabListEl);
+        tabsContainer.replaceChildren(systemTabList, list);
     }
-    createExpandTabsBtn() {
-        return el('button', {
-            className: 'outfit-tab expand-tabs'
-        });
-    }
-    bindExpandTabsBtn(btn, tabListEl) {
-        const update = () => {
-            btn.textContent = this.expanded ? '▴' : '▾';
-            btn.setAttribute('aria-expanded', String(this.expanded));
-            tabListEl.classList.toggle('--expanded', this.expanded);
-        };
-        update();
-        btn.addEventListener('click', () => {
-            this.expanded = !this.expanded;
-            update();
-        });
-    }
-    setupDissipateBehavior(tabList, tabEls) {
-        tabList.addEventListener('focusin', () => {
-            tabList.classList.remove('collapsed');
-            tabList.classList.remove('fading');
-            for (const tab of tabEls) {
-                tab.style.display = '';
-            }
-        });
-        tabList.addEventListener('focusout', (e) => {
-            if (tabList.contains(e.relatedTarget)) {
-                return;
-            }
-            tabList.classList.add('fading');
-            const onTransitionEnd = (ev) => {
-                if (ev.propertyName !== 'opacity') {
-                    return;
-                }
-                tabList.classList.remove('fading');
-                tabList.classList.add('collapsed');
-                tabList.removeEventListener('transitionend', onTransitionEnd);
-            };
-            tabList.addEventListener('transitionend', onTransitionEnd);
-        });
-    }
-    bindScroll(el) {
-        const scrollLeft = this.scrollLeft;
-        el.addEventListener('scroll', () => {
-            if (!el.isConnected) {
-                return;
-            }
-            this.scrollLeft = el.scrollLeft;
-        }, { passive: true });
-        if (scrollLeft === 0) {
-            return;
-        }
-        requestAnimationFrame(() => {
-            if (!el.isConnected) {
-                return;
-            }
-            el.scrollLeft = scrollLeft;
-        });
-    }
-    changeTab(clickedTab) {
-        const tab = this.getTabFromElement(clickedTab);
-        if (!tab) {
-            throw new Error(`Invalid tab: ${clickedTab.outerHTML}`);
-        }
-        this.setActiveTab(tab);
-    }
-    tryRenameTab(tabEl) {
-        if (!tabEl.classList.contains('active')) {
-            // user can only rename current tab
-            return;
-        }
-        const result = this.renameTab(tabEl);
-        if (result.status === 'renamed') {
-            this.currentTab = {
-                type: 'kind',
-                kind: result.newName
-            };
-            this.outfitManager.updateMacros();
-            this.panel.saveAndRender();
-        }
-    }
-    renameTab(tabElement) {
-        const kind = this.assertKindTab(tabElement).kind;
-        const newKind = this.promptKind();
-        if (newKind === null) {
-            // user cancelled
-            return { status: 'cancelled', newName: null };
-        }
-        const result = this.outfitView.renameKind(kind, newKind);
-        switch (result) {
-            case "old-kind-not-found":
-                throw new Error(`Tab has kind "${kind}" that does not exist for the current outfit.`);
-            case "new-kind-already-exists":
-                this.panel.sendSystemMessage(`Kind ${newKind} already exists.`);
-                return { status: 'rejected', newName: null };
-            case "renamed":
-                return { status: 'renamed', newName: newKind };
-            default: assertNever(result);
-        }
-    }
-    promptKind() {
-        const message = `New slot kind name:`;
-        const raw = prompt(message)?.trim();
-        if (raw === undefined || raw === '') {
-            return null;
-        }
-        return this.normalizeKindInput(raw);
-    }
-    addDragCapabilityToTab(tab) {
-        tab.addEventListener('dragstart', () => {
-            this.draggedTab = tab;
-            tab.classList.add('dragging');
-        });
-        tab.addEventListener('dragend', () => {
-            this.draggedTab = null;
-            tab.classList.remove('dragging');
-        });
-        tab.addEventListener('dragover', (e) => {
-            e.preventDefault(); // required for drop
-        });
-        tab.addEventListener('drop', (e) => {
-            e.preventDefault();
-            if (!this.draggedTab || this.draggedTab === tab) {
-                return;
-            }
-            const list = tab.parentElement;
-            const draggedIndex = [...list.children].indexOf(this.draggedTab);
-            const targetIndex = [...list.children].indexOf(tab);
-            if (draggedIndex < targetIndex) {
-                list.insertBefore(this.draggedTab, tab.nextSibling);
-            }
-            else {
-                list.insertBefore(this.draggedTab, tab);
-            }
-            this.commitTabOrder(list);
-        });
-    }
-    commitTabOrder(tabList) {
-        const kindOrder = [];
-        for (const child of tabList.children) {
-            const el = child;
-            const kind = el.dataset.kind;
-            if (kind) {
-                kindOrder.push(kind);
-            }
-        }
-        this.outfitManager
-            .getOutfitView()
-            .sortByKind(kindOrder);
-        this.panel.saveAndRender();
-    }
-    createTab(tab) {
+    createSystemTab(id) {
+        const tab = { type: 'system', id };
         const button = el('button', {
-            className: 'outfit-tab',
-            type: 'button'
+            className: 'system-tab',
+            classes: [
+                this.tabsEqual(this.currentTab, tab) && 'active'
+            ],
+            type: 'button',
+            dataset: {
+                tabType: 'system',
+                tabId: id
+            },
+            events: {
+                click: () => this.setActiveTab(tab)
+            }
         });
-        button.classList.toggle('active', this.tabsEqual(this.currentTab, tab));
-        button.dataset.tabType = tab.type;
-        switch (tab.type) {
-            case 'system':
-                this.configureSystemTab(button, tab.id);
-                break;
-            case 'kind':
-                button.dataset.kind = tab.kind;
-                button.draggable = true;
-                button.textContent = formatKind(tab.kind);
-                break;
-            default:
-                assertNever(tab);
-        }
+        this.configureSystemTab(button, id);
         return button;
     }
     configureSystemTab(button, tabId) {
@@ -376,27 +187,6 @@ export class OutfitTabsRenderer {
         }
         return undefined;
     }
-    assertTab(element) {
-        const tab = this.getTabFromElement(element);
-        if (!tab) {
-            throw new Error(`Element could not be coerced into a tab: ${element.outerHTML}`);
-        }
-        return tab;
-    }
-    getKindTabFromElement(element) {
-        const tab = this.getTabFromElement(element);
-        if (!tab) {
-            return undefined;
-        }
-        return tab.type === 'kind' ? tab : undefined;
-    }
-    assertKindTab(element) {
-        const tab = this.getKindTabFromElement(element);
-        if (!tab) {
-            throw new Error(`System tabs cannot be renamed: ${element.outerHTML}`);
-        }
-        return tab;
-    }
     isOutfitSystemTabId(value) {
         return OUTFIT_SYSTEM_TAB_IDS.includes(value);
     }
@@ -420,32 +210,6 @@ export class OutfitTabsRenderer {
             case 'kind':
                 return b.type === 'kind' && a.kind === b.kind;
             default: assertNever(a);
-        }
-    }
-    normalizeKindInput(input) {
-        return input.trim();
-    }
-    createAddTabButton() {
-        const button = document.createElement('button');
-        button.textContent = '+';
-        button.classList.add('outfit-tab', 'add-tab');
-        button.addEventListener('click', () => this.onAddTabClick());
-        return button;
-    }
-    onAddTabClick() {
-        const kind = this.promptKind();
-        if (kind === null) { // user cancelled
-            return;
-        }
-        const id = toSlotId(kind);
-        const result = this.outfitManager.getOutfitView().addSlot(id, kind);
-        switch (result) {
-            case 'slot-already-exists':
-                this.panel.sendSystemMessage(`Make sure no pre-existing slots are named ${kind}.`);
-                return;
-            case 'added':
-                this.panel.saveAndRender();
-                return;
         }
     }
 }

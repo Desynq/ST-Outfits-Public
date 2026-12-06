@@ -103,9 +103,14 @@ export abstract class OutfitManager {
 
 
 	public buildSlotSummariesFromKind(kind: string): Record<string, string> {
-		return this.outfit.mapSlots(
+		const outfitView = this.getOutfitView();
+		return outfitView.mapSlots(
 			s => this.formatSlotSummary(s),
-			(s, arr) => s.kind === kind && s.enabled && !isSlotBlocked(s, arr)
+			(s, arr) =>
+				s.kind === kind
+				&& s.enabled
+				&& outfitView.isKindEnabled(kind)
+				&& !isSlotBlocked(s, arr)
 		);
 	}
 
@@ -140,7 +145,12 @@ export abstract class OutfitManager {
 
 
 	public getVisibleSlotMap(): Record<string, string> {
-		return this.getOutfitView().getSlotValueMap((s, arr) => s.enabled && !isSlotBlocked(s, arr));
+		const outfitView = this.getOutfitView();
+		return outfitView.getSlotValueMap((s, arr) =>
+			s.enabled
+			&& outfitView.isKindEnabled(s.kind)
+			&& !isSlotBlocked(s, arr)
+		);
 	}
 
 	public abstract getVarName(namespace: string): string;

@@ -136,6 +136,13 @@ $z-layers: (
 	min-height: 0;
 
 	gap: 6px;
+
+	transition: filter 200ms ease, opacity 200ms ease;
+
+	.outfit-panel:has(.outfit-tab.active.disabled) & {
+		filter: grayscale(0.5);
+		opacity: 0.5;
+	}
 }
 
 

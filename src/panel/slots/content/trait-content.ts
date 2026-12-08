@@ -19,7 +19,7 @@ export interface TraitSlotContenterDeps {
 	editCoordinator: EditCoordinator;
 }
 
-export class TraitSlotContenter extends OutfitPanelContext {
+export class TraitSlotContentRenderer extends OutfitPanelContext {
 
 	private readonly rowRenderer: TraitRowRenderer;
 

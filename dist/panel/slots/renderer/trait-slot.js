@@ -1,11 +1,11 @@
 import { el } from "../../../util/ElementHelper.js";
-import { TraitSlotContenter } from "../content/trait-content.js";
+import { TraitSlotContentRenderer } from "../content/trait-content.js";
 import { SlotActionsElement } from "../SlotActionsElement.js";
 import { BaseSlotRenderer } from "./base-slot.js";
 export class TraitSlotRenderer extends BaseSlotRenderer {
     constructor(deps) {
         super(deps);
-        this.contenter = new TraitSlotContenter({
+        this.contentRenderer = new TraitSlotContentRenderer({
             panel: this.panel,
             editCoordinator: deps.editCoordinator
         });
@@ -23,7 +23,7 @@ export class TraitSlotRenderer extends BaseSlotRenderer {
         return element;
     }
     renderContent(ctx, _imageElement) {
-        this.contenter.render(ctx.contentTextEl, ctx);
+        this.contentRenderer.render(ctx.contentTextEl, ctx);
         ctx.contentTextEl.hidden = !this.panel.expandedTraitLists.has(ctx.slot.id);
     }
     decorateMinimal(ctx) {

@@ -4,7 +4,7 @@ import { promptConfigureTraits } from "../../../ui/prompt/configure-traits.js";
 import { el } from "../../../util/ElementHelper.js";
 import { OutfitPanelContext } from "../../base/OutfitPanelContext.js";
 import { TraitRowRenderer } from "./trait-row-renderer.js";
-export class TraitSlotContenter extends OutfitPanelContext {
+export class TraitSlotContentRenderer extends OutfitPanelContext {
     constructor(deps) {
         super(deps.panel);
         this.deps = deps;

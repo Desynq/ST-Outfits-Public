@@ -10,7 +10,7 @@ export class TraitSlotRenderer extends BaseSlotRenderer {
             editCoordinator: deps.editCoordinator
         });
     }
-    getSingleTapAction(ctx) {
+    getNameSingleTapAction(ctx) {
         return () => {
             ctx.labelRightDiv
                 .querySelector('.slot-trait-list-toggle')

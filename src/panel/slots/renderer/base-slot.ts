@@ -153,14 +153,18 @@ export abstract class BaseSlotRenderer<
 		return slotElement;
 	}
 
-	protected getSingleTapAction(ctx: SlotContext<T>): (() => void) | undefined {
+	/**
+	 * @returns The action to execute when the user taps the name element once,
+	 * or `undefined` if no action should be taken.
+	 */
+	protected getNameSingleTapAction(ctx: SlotContext<T>): (() => void) | undefined {
 		// return () => this.toggle(ctx.slot);
 		return undefined;
 	}
 
 	private bindSlotNameActions(ctx: SlotContext<T>): void {
 		const { slotNameEl } = ctx;
-		const onSingle = this.getSingleTapAction(ctx);
+		const onSingle = this.getNameSingleTapAction(ctx);
 
 		const armTap = (delay: number): void => {
 			slotNameEl.dataset.delay = delay.toString();

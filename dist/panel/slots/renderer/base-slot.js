@@ -75,13 +75,17 @@ export class BaseSlotRenderer extends OutfitPanelContext {
         slotElement.append(contentEl, imageActionsEl, actionsEl);
         return slotElement;
     }
-    getSingleTapAction(ctx) {
+    /**
+     * @returns The action to execute when the user taps the name element once,
+     * or `undefined` if no action should be taken.
+     */
+    getNameSingleTapAction(ctx) {
         // return () => this.toggle(ctx.slot);
         return undefined;
     }
     bindSlotNameActions(ctx) {
         const { slotNameEl } = ctx;
-        const onSingle = this.getSingleTapAction(ctx);
+        const onSingle = this.getNameSingleTapAction(ctx);
         const armTap = (delay) => {
             slotNameEl.dataset.delay = delay.toString();
             slotNameEl.style.setProperty('--tap-delay', `${delay}ms`);

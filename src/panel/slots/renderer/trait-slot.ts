@@ -23,7 +23,7 @@ export class TraitSlotRenderer extends BaseSlotRenderer<TraitSlotState> {
 		});
 	}
 
-	protected override getSingleTapAction(
+	protected override getNameSingleTapAction(
 		ctx: TraitSlotContext
 	): () => void {
 		return () => {

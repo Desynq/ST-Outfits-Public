@@ -57,13 +57,7 @@ export class BaseSlotRenderer extends OutfitPanelContext {
             actionsLeftEl,
             actionsRightEl,
         };
-        const armTap = (delay) => {
-            slotNameEl.dataset.delay = delay.toString();
-            slotNameEl.style.setProperty("--tap-delay", `${slotNameEl.dataset.delay}ms`);
-            slotNameEl.classList.add('tap-armed');
-        };
-        const disarmTap = () => slotNameEl.classList.remove('tap-armed');
-        addDoubleTapListener(slotNameEl, () => { disarmTap(); this.beginRename(slotNameEl, ctx); }, 300, () => { disarmTap(); this.toggle(ctx.slot); }, armTap);
+        this.bindSlotNameActions(ctx);
         const imageElement = this.renderImageElement(ctx);
         contentEl.append(contentTextEl);
         this.renderContent(ctx, imageElement);
@@ -80,6 +74,31 @@ export class BaseSlotRenderer extends OutfitPanelContext {
         }
         slotElement.append(contentEl, imageActionsEl, actionsEl);
         return slotElement;
+    }
+    getSingleTapAction(ctx) {
+        // return () => this.toggle(ctx.slot);
+        return undefined;
+    }
+    bindSlotNameActions(ctx) {
+        const { slotNameEl } = ctx;
+        const onSingle = this.getSingleTapAction(ctx);
+        const armTap = (delay) => {
+            slotNameEl.dataset.delay = delay.toString();
+            slotNameEl.style.setProperty('--tap-delay', `${delay}ms`);
+            slotNameEl.classList.add('tap-armed');
+        };
+        const disarmTap = () => {
+            slotNameEl.classList.remove('tap-armed');
+        };
+        addDoubleTapListener(slotNameEl, () => {
+            disarmTap();
+            this.beginRename(slotNameEl, ctx);
+        }, 300, () => {
+            disarmTap();
+            onSingle?.();
+        }, (delay) => {
+            armTap(delay);
+        });
     }
     renderImageElement(ctx) {
         const imageElement = this.deps.imageFactory.build(ctx.slot);

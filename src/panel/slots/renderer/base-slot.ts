@@ -125,20 +125,7 @@ export abstract class BaseSlotRenderer<
 			actionsRightEl,
 		};
 
-		const armTap = (delay: number): void => {
-			slotNameEl.dataset.delay = delay.toString();
-			slotNameEl.style.setProperty("--tap-delay", `${slotNameEl.dataset.delay}ms`);
-			slotNameEl.classList.add('tap-armed');
-		};
-		const disarmTap = (): void => slotNameEl.classList.remove('tap-armed');
-
-		addDoubleTapListener(
-			slotNameEl,
-			() => { disarmTap(); this.beginRename(slotNameEl, ctx); },
-			300,
-			() => { disarmTap(); this.toggle(ctx.slot); },
-			armTap
-		);
+		this.bindSlotNameActions(ctx);
 
 		const imageElement = this.renderImageElement(ctx);
 		contentEl.append(contentTextEl);
@@ -164,6 +151,42 @@ export abstract class BaseSlotRenderer<
 			actionsEl
 		);
 		return slotElement;
+	}
+
+	protected getSingleTapAction(ctx: SlotContext<T>): (() => void) | undefined {
+		// return () => this.toggle(ctx.slot);
+		return undefined;
+	}
+
+	private bindSlotNameActions(ctx: SlotContext<T>): void {
+		const { slotNameEl } = ctx;
+		const onSingle = this.getSingleTapAction(ctx);
+
+		const armTap = (delay: number): void => {
+			slotNameEl.dataset.delay = delay.toString();
+			slotNameEl.style.setProperty('--tap-delay', `${delay}ms`);
+			slotNameEl.classList.add('tap-armed');
+		};
+
+		const disarmTap = (): void => {
+			slotNameEl.classList.remove('tap-armed');
+		};
+
+		addDoubleTapListener(
+			slotNameEl,
+			() => {
+				disarmTap();
+				this.beginRename(slotNameEl, ctx);
+			},
+			300,
+			() => {
+				disarmTap();
+				onSingle?.();
+			},
+			(delay) => {
+				armTap(delay);
+			}
+		);
 	}
 
 	protected renderImageElement(ctx: SlotContext): SlotImageElement {

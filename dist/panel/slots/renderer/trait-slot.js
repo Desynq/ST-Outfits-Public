@@ -10,6 +10,13 @@ export class TraitSlotRenderer extends BaseSlotRenderer {
             editCoordinator: deps.editCoordinator
         });
     }
+    getSingleTapAction(ctx) {
+        return () => {
+            ctx.labelRightDiv
+                .querySelector('.slot-trait-list-toggle')
+                ?.click();
+        };
+    }
     createSlotElement(container, display) {
         const element = super.createSlotElement(container, display);
         element.classList.add('slot-trait');

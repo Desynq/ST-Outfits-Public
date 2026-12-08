@@ -23,6 +23,16 @@ export class TraitSlotRenderer extends BaseSlotRenderer<TraitSlotState> {
 		});
 	}
 
+	protected override getSingleTapAction(
+		ctx: TraitSlotContext
+	): () => void {
+		return () => {
+			ctx.labelRightDiv
+				.querySelector<HTMLButtonElement>('.slot-trait-list-toggle')
+				?.click();
+		};
+	}
+
 	public override createSlotElement(
 		container: HTMLDivElement,
 		display: DisplaySlot<TraitSlotState>

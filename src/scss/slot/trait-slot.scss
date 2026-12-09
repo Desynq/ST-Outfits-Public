@@ -332,9 +332,7 @@
 
 	@media screen and (max-width: 600px) {
 		.slot-trait-list {
-			&:has(> .slot-trait-row:nth-child(10)) {
-				grid-template-columns: minmax(0, 1fr);
-			}
+			grid-template-columns: minmax(0, 1fr);
 		}
 
 		.slot-trait-row {

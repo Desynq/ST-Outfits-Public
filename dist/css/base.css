@@ -1607,7 +1607,7 @@
   font-size: 0.85rem;
 }
 @media screen and (max-width: 600px) {
-  .slot-trait-container .slot-trait-list:has(> .slot-trait-row:nth-child(10)) {
+  .slot-trait-container .slot-trait-list {
     grid-template-columns: minmax(0, 1fr);
   }
   .slot-trait-container .slot-trait-row {

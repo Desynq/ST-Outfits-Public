@@ -49,6 +49,31 @@ export async function promptConfigureTraits({ onSave, focus } = {}) {
     const groupBar = el('div', {
         className: 'trait-config-groups'
     });
+    const groupToggle = el('button', {
+        type: 'button',
+        className: 'menu_button trait-config-expand-groups'
+    });
+    const groupNavigation = el('div', {
+        className: 'trait-config-navigation',
+        children: [groupToggle, groupBar]
+    });
+    const header = el('div', {
+        className: 'trait-config-header',
+        children: [title, groupNavigation]
+    });
+    function setGroupsExpanded(expanded) {
+        groupBar.hidden = !expanded;
+        groupToggle.setAttribute('aria-expanded', String(expanded));
+    }
+    groupToggle.addEventListener('click', () => {
+        setGroupsExpanded(!!groupBar.hidden);
+    });
+    setGroupsExpanded(false);
+    modal.addEventListener('click', event => {
+        if (!groupNavigation.contains(event.target)) {
+            setGroupsExpanded(false);
+        }
+    });
     const list = el('div', {
         className: 'trait-config-list'
     });
@@ -97,6 +122,7 @@ export async function promptConfigureTraits({ onSave, focus } = {}) {
         if (!groups.includes(activeGroup)) {
             activeGroup = groups[0];
         }
+        groupToggle.textContent = activeGroup || 'Default';
         for (const group of groups) {
             const button = el('button', {
                 type: 'button',
@@ -109,6 +135,7 @@ export async function promptConfigureTraits({ onSave, focus } = {}) {
                 parent: groupBar
             });
             button.addEventListener('click', () => {
+                setGroupsExpanded(false);
                 if (activeGroup !== group) {
                     activeGroup = group;
                     render();
@@ -195,7 +222,7 @@ export async function promptConfigureTraits({ onSave, focus } = {}) {
         lastRow?.querySelector('.trait-config-content > input')?.focus();
     });
     buttons.append(addButton, saveButton, cancelButton);
-    modal.append(title, groupBar, list, buttons);
+    modal.append(header, list, buttons);
     overlay.append(modal);
     render();
     return new Promise(resolve => {
@@ -211,10 +238,14 @@ export async function promptConfigureTraits({ onSave, focus } = {}) {
             resolve(saved);
         }
         function onKeyDown(event) {
-            if (event.key === 'Escape' && !saving) {
-                event.preventDefault();
-                close();
+            if (event.key !== 'Escape' || saving)
+                return;
+            event.preventDefault();
+            if (!groupBar.hidden) {
+                setGroupsExpanded(false);
+                return;
             }
+            close();
         }
         document.addEventListener('keydown', onKeyDown);
         cancelButton.addEventListener('click', () => {

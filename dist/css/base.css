@@ -1,3 +1,4 @@
+@charset "UTF-8";
 .outfit-preview-overlay {
   position: fixed;
   top: 0;
@@ -270,44 +271,91 @@
     padding: 0.75rem;
     border-radius: 0.75rem;
   }
-  .trait-config:has(.trait-config-content > textarea:focus) > h3,
-  .trait-config:has(.trait-config-content > textarea:focus) .trait-config-groups {
-    display: none;
-  }
+}
+.trait-config .trait-config-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  gap: 0.5rem;
+  min-width: 0;
+}
+.trait-config .trait-config-header > h3 {
+  margin: 0;
+}
+.trait-config .trait-config-navigation {
+  position: relative;
+  min-width: 0;
+  max-width: 60%;
+  z-index: 10;
+}
+.trait-config .trait-config-expand-groups {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: auto;
+  max-width: 100%;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.trait-config .trait-config-expand-groups::after {
+  content: "▾";
+  flex-shrink: 0;
+}
+.trait-config .trait-config-expand-groups[aria-expanded=true]::after {
+  content: "▴";
 }
 .trait-config .trait-config-groups {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0;
   display: flex;
-  flex: 0 0 auto;
-  align-items: center;
+  flex-direction: column;
   gap: 0.25rem;
-  width: 100%;
-  min-width: 0;
-  overflow-x: auto;
-  overflow-y: hidden;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  width: max-content;
+  min-width: 10rem;
+  max-width: 70vw;
+  max-height: 50dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   scrollbar-width: thin;
+  padding: 0.35rem;
+  background: var(--SmartThemeBlurTintColor);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--SmartThemeBorderColor);
+  border-radius: 0.75rem;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+}
+.trait-config .trait-config-groups[hidden] {
+  display: none;
 }
 .trait-config .trait-config-groups .trait-config-group {
   flex: 0 0 auto;
+  width: 100%;
   padding: 0.6rem 0.85rem;
+  margin: 0;
   border: none;
-  border-bottom: 2px solid transparent;
+  border-left: 3px solid transparent;
+  border-radius: 0.35rem;
   background: transparent;
   color: rgba(255, 255, 255, 0.6);
   font-size: 1rem;
   font-weight: 500;
-  white-space: nowrap;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
   cursor: pointer;
-  transition: color 0.15s ease, border-color 0.15s ease;
+  transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease;
 }
 .trait-config .trait-config-groups .trait-config-group.--active {
   font-weight: 600;
   color: var(--SmartThemeBodyColor);
-  border-bottom: 2px solid var(--SmartThemeQuoteColor);
+  border-left-color: var(--SmartThemeQuoteColor);
+  background: rgba(127, 127, 127, 0.15);
 }
 .trait-config .trait-config-groups .trait-config-group:hover {
-  font-weight: 700;
-  color: rgba(255, 255, 255, 0.9);
+  color: var(--SmartThemeBodyColor);
+  background: rgba(127, 127, 127, 0.2);
 }
 .trait-config .trait-config-list {
   display: flex;
@@ -1346,9 +1394,6 @@
 .slot-trait-container .slot-trait-list {
   counter-reset: trait;
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-}
-.slot-trait-container .slot-trait-list:has(> .slot-trait-row:nth-child(10)) {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .slot-trait-container .slot-trait-list > .slot-trait-row.--expanded {
@@ -1462,7 +1507,7 @@
 .slot-trait-container .slot-trait-trigger::before {
   content: counter(trait);
   flex: 0 0 1.2em;
-  margin-left: -0.4rem;
+  margin-left: calc(var(--row-padding) / -2);
   font-size: 0.75rem;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
@@ -1561,7 +1606,10 @@
   padding: 0 0.75rem;
   font-size: 0.85rem;
 }
-@media (max-width: 600px) {
+@media screen and (max-width: 600px) {
+  .slot-trait-container .slot-trait-list:has(> .slot-trait-row:nth-child(10)) {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .slot-trait-container .slot-trait-row {
     padding: 0.5rem;
   }

@@ -23,6 +23,31 @@ export async function promptAddTrait({ excludedIds = new Set(), onConfigure, foc
     const groupBar = el('div', {
         className: 'trait-config-groups'
     });
+    const groupToggle = el('button', {
+        type: 'button',
+        className: 'menu_button trait-config-expand-groups'
+    });
+    const groupNavigation = el('div', {
+        className: 'trait-config-navigation',
+        children: [groupToggle, groupBar]
+    });
+    const header = el('div', {
+        className: 'trait-config-header',
+        children: [title, groupNavigation]
+    });
+    function setGroupsExpanded(expanded) {
+        groupBar.hidden = !expanded;
+        groupToggle.setAttribute('aria-expanded', String(expanded));
+    }
+    groupToggle.addEventListener('click', () => {
+        setGroupsExpanded(!!groupBar.hidden);
+    });
+    setGroupsExpanded(false);
+    modal.addEventListener('click', event => {
+        if (!groupNavigation.contains(event.target)) {
+            setGroupsExpanded(false);
+        }
+    });
     const list = el('div', {
         className: 'trait-config-list'
     });
@@ -40,7 +65,7 @@ export async function promptAddTrait({ excludedIds = new Set(), onConfigure, foc
         text: 'Cancel'
     });
     buttons.append(configureButton, cancelButton);
-    modal.append(title, groupBar, list, buttons);
+    modal.append(header, list, buttons);
     overlay.append(modal);
     function getGroups() {
         const groups = [
@@ -70,6 +95,7 @@ export async function promptAddTrait({ excludedIds = new Set(), onConfigure, foc
         if (!groups.includes(activeGroup)) {
             activeGroup = groups[0];
         }
+        groupToggle.textContent = activeGroup || 'Default';
         for (const group of groups) {
             const button = el('button', {
                 type: 'button',
@@ -81,6 +107,7 @@ export async function promptAddTrait({ excludedIds = new Set(), onConfigure, foc
                 parent: groupBar,
                 events: {
                     click() {
+                        setGroupsExpanded(false);
                         if (activeGroup === group)
                             return;
                         activeGroup = group;
@@ -158,6 +185,10 @@ export async function promptAddTrait({ excludedIds = new Set(), onConfigure, foc
         if (event.key !== 'Escape' || configuring)
             return;
         event.preventDefault();
+        if (!groupBar.hidden) {
+            setGroupsExpanded(false);
+            return;
+        }
         close();
     }
     cancelButton.addEventListener('click', () => close());

@@ -90,6 +90,37 @@ export async function promptConfigureTraits({
 		className: 'trait-config-groups'
 	});
 
+	const groupToggle = el('button', {
+		type: 'button',
+		className: 'menu_button trait-config-expand-groups'
+	});
+
+	const groupNavigation = el('div', {
+		className: 'trait-config-navigation',
+		children: [groupToggle, groupBar]
+	});
+
+	const header = el('div', {
+		className: 'trait-config-header',
+		children: [title, groupNavigation]
+	});
+
+	function setGroupsExpanded(expanded: boolean): void {
+		groupBar.hidden = !expanded;
+		groupToggle.setAttribute('aria-expanded', String(expanded));
+	}
+
+	groupToggle.addEventListener('click', () => {
+		setGroupsExpanded(!!groupBar.hidden);
+	});
+
+	setGroupsExpanded(false);
+	modal.addEventListener('click', event => {
+		if (!groupNavigation.contains(event.target as Node)) {
+			setGroupsExpanded(false);
+		}
+	});
+
 	const list = el('div', {
 		className: 'trait-config-list'
 	});
@@ -151,6 +182,8 @@ export async function promptConfigureTraits({
 			activeGroup = groups[0];
 		}
 
+		groupToggle.textContent = activeGroup || 'Default';
+
 		for (const group of groups) {
 			const button = el('button', {
 				type: 'button',
@@ -164,6 +197,8 @@ export async function promptConfigureTraits({
 			});
 
 			button.addEventListener('click', () => {
+				setGroupsExpanded(false);
+
 				if (activeGroup !== group) {
 					activeGroup = group;
 					render();
@@ -281,7 +316,7 @@ export async function promptConfigureTraits({
 	});
 
 	buttons.append(addButton, saveButton, cancelButton);
-	modal.append(title, groupBar, list, buttons);
+	modal.append(header, list, buttons);
 	overlay.append(modal);
 
 	render();
@@ -302,10 +337,16 @@ export async function promptConfigureTraits({
 		}
 
 		function onKeyDown(event: KeyboardEvent): void {
-			if (event.key === 'Escape' && !saving) {
-				event.preventDefault();
-				close();
+			if (event.key !== 'Escape' || saving) return;
+
+			event.preventDefault();
+
+			if (!groupBar.hidden) {
+				setGroupsExpanded(false);
+				return;
 			}
+
+			close();
 		}
 
 		document.addEventListener('keydown', onKeyDown);

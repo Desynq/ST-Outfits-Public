@@ -54,11 +54,7 @@
 		counter-reset: trait;
 
 		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-
-		&:has(> .slot-trait-row:nth-child(10)) {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-		}
+		grid-template-columns: repeat(2, minmax(0, 1fr));
 
 		> .slot-trait-row.--expanded {
 			grid-column: 1 / -1;
@@ -201,8 +197,7 @@
 			content: counter(trait);
 			flex: 0 0 1.2em;
 
-			// row padding should be 0.65rem so this leaves 0.25rem
-			margin-left: -0.4rem;
+			margin-left: calc(var(--row-padding) / -2);
 
 			font-size: 0.75rem;
 			font-weight: 500;
@@ -335,7 +330,13 @@
 		font-size: 0.85rem;
 	}
 
-	@media (max-width: 600px) {
+	@media screen and (max-width: 600px) {
+		.slot-trait-list {
+			&:has(> .slot-trait-row:nth-child(10)) {
+				grid-template-columns: minmax(0, 1fr);
+			}
+		}
+
 		.slot-trait-row {
 			padding: 0.5rem;
 		}

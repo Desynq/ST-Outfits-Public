@@ -1,3 +1,5 @@
+import { OutfitTracker } from "../../../data/tracker.js";
+import { ImageLightbox } from "../../../ui/components/ImageLightbox.js";
 import { SlotTextbox } from "../../../ui/components/slot/slot-textbox.js";
 import { SlotValueText } from "../../../ui/components/SlotValueText.js";
 import { addDoubleTapListener } from "../../../util/element/click-actions.js";
@@ -24,6 +26,7 @@ export class TraitRowRenderer {
         });
         const trigger = this.createTrigger(args);
         header.append(trigger);
+        this.renderImage(content, args);
         const description = el('div', {
             className: 'slot-trait-description',
             text: trait.description,
@@ -41,6 +44,28 @@ export class TraitRowRenderer {
             }
         });
         return row;
+    }
+    renderImage(parent, { trait, actions }) {
+        const tag = trait.activeImageTag;
+        if (!tag)
+            return;
+        const image = trait.images?.[tag];
+        if (!image || image.hidden)
+            return;
+        const ref = OutfitTracker.viewGallery().getImageRef(image.key);
+        if (!ref)
+            return;
+        const wrapper = el('div', {
+            className: 'slot-trait-image',
+            parent
+        });
+        const img = el('img', { parent: wrapper });
+        img.src = ref.url;
+        img.alt = trait.name;
+        img.style.width = `${image.width}px`;
+        img.style.maxWidth = '100%';
+        img.style.height = 'auto';
+        addDoubleTapListener(wrapper, actions.onConfigure, 300, () => ImageLightbox.show(ref, tag));
     }
     createTrigger({ trait, assignment }) {
         const trigger = el('div', {

@@ -272,6 +272,78 @@
 		transition: transform 0.2s ease;
 	}
 
+
+
+	.trait-config-image {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.5rem;
+
+		width: 100%;
+		min-width: 0;
+		padding: 0.65rem;
+		box-sizing: border-box;
+
+		background: rgba(127, 127, 127, 0.05);
+		border: 1px solid rgba(127, 127, 127, 0.15);
+		border-radius: 0.5rem;
+
+		> .slot-image-wrapper {
+			max-width: 100%;
+			min-width: 0;
+			flex-shrink: 0;
+
+			&.--empty,
+			&.--hidden,
+			&.--error {
+				display: flex;
+				align-items: center;
+				justify-content: center;
+
+				width: 100%;
+				min-height: 2.5rem;
+
+				cursor: pointer;
+			}
+
+			> img {
+				display: block;
+				max-width: 100%;
+				height: auto;
+				border-radius: 0.35rem;
+				cursor: zoom-in;
+			}
+		}
+
+		&:has(> .slot-image-wrapper.--empty) {
+			.trait-config-image-actions {
+				display: none;
+			}
+		}
+	}
+
+	.trait-config-image-actions {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 0.35rem;
+
+		width: 100%;
+		min-width: 0;
+
+		> button {
+			flex: 1 1 auto;
+			width: auto;
+			min-height: 30px;
+			margin: 0;
+			padding: 0.35rem 0.65rem;
+
+			font-size: 0.85rem;
+			white-space: nowrap;
+		}
+	}
+
 	.trait-config-content {
 		display: flex;
 		flex-direction: column;
@@ -306,6 +378,17 @@
 
 	@media (max-width: 600px) {
 		padding: 0.5rem;
+
+		.trait-config-image-actions {
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+
+			> button {
+				width: 50%;
+				min-height: 2.5rem;
+				white-space: normal;
+			}
+		}
 	}
 }
 

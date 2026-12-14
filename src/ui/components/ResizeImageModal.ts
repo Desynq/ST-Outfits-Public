@@ -3,20 +3,21 @@ import { ContextSlotState } from "../../data/model/OutfitSnapshots.js";
 import { popupConfirm } from "../../util/adapter/popup-adapter.js";
 import { el } from "../../util/ElementHelper.js";
 import { fraction } from "../../util/math.js";
+import { ImageOwner } from "./image/ImageOwner.js";
 
 
 
 
 export async function promptImageResize(
 	{
-		slot,
+		owner,
 		imgWrapper,
 		userWidth,
 		userHeight,
 		saveImageResize,
 		completeResize
 	}: {
-		slot: ContextSlotState;
+		owner: ImageOwner;
 		imgWrapper: HTMLElement;
 		userWidth: number,
 		userHeight: number,
@@ -24,7 +25,7 @@ export async function promptImageResize(
 		completeResize: () => void;
 	}
 ): Promise<void> {
-	const image = slot.getActiveImageState();
+	const image = owner.getActiveImageState();
 	if (!image) {
 		throw new Error('Attempted resizing undefined image.');
 	}
@@ -80,7 +81,9 @@ export async function promptImageResize(
 		const width = Number(widthInput.value);
 		const height = Number(heightInput.value);
 
-		if (!width || !height) return;
+		if (!width || !height) {
+			return;
+		}
 
 		await saveImageResize(width, height);
 		completeResize();

@@ -1,4 +1,5 @@
-import { OutfitImage } from "../../data/model/Outfit.js";
+
+import { OutfitImage } from "../../data/model/Images.js";
 import { OutfitImageState } from "../../data/model/OutfitImageState.js";
 import { ContextSlotState } from "../../data/model/OutfitSnapshots.js";
 import { KeyedSlotPreset, KeyedSlotPresetWithImage } from "../../data/model/SlotPreset.js";

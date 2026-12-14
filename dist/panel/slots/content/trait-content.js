@@ -1,5 +1,5 @@
 import { OutfitTracker } from "../../../data/tracker.js";
-import { promptAddTrait } from "../../../ui/prompt/add-trait.js";
+import { promptSelectTrait } from "../../../ui/prompt/select-trait.js";
 import { promptConfigureTraits } from "../../../ui/prompt/configure-traits.js";
 import { el } from "../../../util/ElementHelper.js";
 import { OutfitPanelContext } from "../../base/OutfitPanelContext.js";
@@ -65,7 +65,7 @@ export class TraitSlotContentRenderer extends OutfitPanelContext {
             .reverse()
             .map(assignment => registry.get(assignment.traitId))
             .find(trait => trait !== undefined);
-        const traitId = await promptAddTrait({
+        const traitId = await promptSelectTrait({
             excludedIds: new Set(ctx.slot.traits.map(assignment => assignment.traitId)),
             focus: lastTrait
                 ? { group: lastTrait.group }

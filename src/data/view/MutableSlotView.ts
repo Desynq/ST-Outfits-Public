@@ -39,7 +39,7 @@ export type AttachImageResult =
 	| 'blob-does-not-exist'
 	| 'attached-image';
 
-export type DeleteImageResponse =
+export type DeleteImageResult =
 	| { status: 'slot-not-found'; }
 	| { status: 'image-does-not-exist'; }
 	| { status: 'deleted-image'; blobKey: string; };
@@ -251,7 +251,7 @@ export class MutableSlotView implements ISlotManipulator {
 		return 'attached-image';
 	}
 
-	public deleteImage(id: string, tag: string): DeleteImageResponse {
+	public deleteImage(id: string, tag: string): DeleteImageResult {
 		const i = this.indexById[id];
 		if (i === undefined) return {
 			status: 'slot-not-found'

@@ -11,7 +11,7 @@ import { DisplaySlot } from "./slots/DisplaySlot.js";
 import { EditCoordinator } from "./slots/edit-coordinator.js";
 import { TextSlotRenderer } from "./slots/renderer/text-slot.js";
 import { TraitSlotRenderer } from "./slots/renderer/trait-slot.js";
-import { SlotImageElementFactory } from "./slots/SlotImageController.js";
+import { ImageElementFactory } from "./slots/SlotImageController.js";
 
 function updateBottomPadding(
 	container: HTMLElement,
@@ -57,7 +57,7 @@ export class SlotsRenderer extends OutfitPanelContext {
 
 		const displaySlots = this.buildDisplaySlots(slots);
 
-		const imageFactory = new SlotImageElementFactory(
+		const imageFactory = new ImageElementFactory(
 			this.panel,
 			slotContainer.getBoundingClientRect().width
 		);

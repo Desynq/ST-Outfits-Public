@@ -475,6 +475,59 @@
 .trait-config-row .trait-config-expand > i {
   transition: transform 0.2s ease;
 }
+.trait-config-row .trait-config-image {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-width: 0;
+  padding: 0.65rem;
+  box-sizing: border-box;
+  background: rgba(127, 127, 127, 0.05);
+  border: 1px solid rgba(127, 127, 127, 0.15);
+  border-radius: 0.5rem;
+}
+.trait-config-row .trait-config-image > .slot-image-wrapper {
+  max-width: 100%;
+  min-width: 0;
+  flex-shrink: 0;
+}
+.trait-config-row .trait-config-image > .slot-image-wrapper.--empty, .trait-config-row .trait-config-image > .slot-image-wrapper.--hidden, .trait-config-row .trait-config-image > .slot-image-wrapper.--error {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 2.5rem;
+  cursor: pointer;
+}
+.trait-config-row .trait-config-image > .slot-image-wrapper > img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: 0.35rem;
+  cursor: zoom-in;
+}
+.trait-config-row .trait-config-image:has(> .slot-image-wrapper.--empty) .trait-config-image-actions {
+  display: none;
+}
+.trait-config-row .trait-config-image-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem;
+  width: 100%;
+  min-width: 0;
+}
+.trait-config-row .trait-config-image-actions > button {
+  flex: 1 1 auto;
+  width: auto;
+  min-height: 30px;
+  margin: 0;
+  padding: 0.35rem 0.65rem;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
 .trait-config-row .trait-config-content {
   display: flex;
   flex-direction: column;
@@ -506,6 +559,15 @@
 @media (max-width: 600px) {
   .trait-config-row {
     padding: 0.5rem;
+  }
+  .trait-config-row .trait-config-image-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .trait-config-row .trait-config-image-actions > button {
+    width: 50%;
+    min-height: 2.5rem;
+    white-space: normal;
   }
 }
 
@@ -1540,6 +1602,23 @@
 }
 .slot-trait-container .slot-trait-row.--expanded .slot-trait-controls {
   display: flex;
+}
+.slot-trait-container .slot-trait-image {
+  display: flex;
+  align-self: center;
+  justify-content: center;
+  max-width: 100%;
+  min-width: 0;
+  cursor: zoom-in;
+}
+.slot-trait-container .slot-trait-image > img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: 0.5rem;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
 }
 .slot-trait-container .slot-trait-description {
   font-size: 0.9rem;

@@ -1,4 +1,5 @@
 import type { CharacterNoteType } from "../../Constants.js";
+import type { ImageCollection } from "./Images.js";
 import type { SettingsModel } from "./settings.js";
 
 export type KnownSlotKind =
@@ -6,13 +7,6 @@ export type KnownSlotKind =
 	| 'accessory';
 
 export type SlotKind = KnownSlotKind | (string & {});
-
-export interface OutfitImage {
-	key: string;
-	width: number; // current rendered size
-	height: number;
-	hidden: boolean;
-}
 
 export interface SlotCondition {
 	type: 'active';
@@ -39,7 +33,7 @@ export type TraitIcon =
 		image: OutfitImage;
 	};
 
-export interface TraitDefinition {
+export interface TraitDefinition extends ImageCollection {
 	id: string; // generated uuid
 	name: string; // non-unique display name, supports any char
 	group: string;
@@ -76,15 +70,10 @@ export interface TextSlot extends ContextSlotBase {
 	value: string;
 }
 
-export interface ContextSlotBase {
+export interface ContextSlotBase extends ImageCollection {
 	id: string; // unique identifier
 	kind: SlotKind; // what group/tab the slot belongs to
 	enabled: boolean; // whether the slot be contextualized
-
-	// list of images associated with the slot that can be quickly chosen when changing the active image
-	images: Record<string, OutfitImage>;
-	activeImageTag: string | null; // which image to display
-
 	equipped: boolean; // Later: Add slot status system
 	conditions: SlotConditionMap; // under what conditions should the slot be contextualized
 	// whether the slot has its changes saved to the sync registry for other synced slots to pull from.

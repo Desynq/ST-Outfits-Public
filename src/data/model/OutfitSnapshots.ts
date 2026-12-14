@@ -1,5 +1,5 @@
 import type { ContextSlot, Outfit, SlotConditionMap, SlotKind, TextSlot, TraitAssignment, TraitSlot } from "./Outfit.js";
-import { ImageRegistry } from "./OutfitGallery.js";
+import { ImageRegistry } from "./Images.js";
 import { OutfitImageState } from "./OutfitImageState.js";
 import { KeyedSlotPreset } from "./SlotPreset.js";
 

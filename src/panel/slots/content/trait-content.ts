@@ -4,7 +4,7 @@ import { TraitRegistryView } from "../../../data/view/TraitRegistryView.js";
 import { PanelType } from "../../../types/maps.js";
 import { SlotTextbox } from "../../../ui/components/slot/slot-textbox.js";
 import { SlotValueText } from "../../../ui/components/SlotValueText.js";
-import { promptAddTrait } from "../../../ui/prompt/add-trait.js";
+import { promptSelectTrait } from "../../../ui/prompt/select-trait.js";
 import { promptConfigureTraits } from "../../../ui/prompt/configure-traits.js";
 import { addDoubleTapListener } from "../../../util/element/click-actions.js";
 import { el } from "../../../util/ElementHelper.js";
@@ -112,7 +112,7 @@ export class TraitSlotContentRenderer extends OutfitPanelContext {
 			.map(assignment => registry.get(assignment.traitId))
 			.find(trait => trait !== undefined);
 
-		const traitId = await promptAddTrait({
+		const traitId = await promptSelectTrait({
 			excludedIds: new Set(
 				ctx.slot.traits.map(assignment => assignment.traitId)
 			),

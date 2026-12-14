@@ -1,7 +1,7 @@
 import { deleteMediaFromServer, saveBase64AsFile } from "../../api/media-fs.js";
 import { extensionFromBase64, fetchBase64, hashBase64 } from "../../util/image-utils.js";
 import { ImageBlob, ImageCacheEntry, ImageRef } from "../model/Outfit.js";
-import { ImageRegistry } from "../model/OutfitGallery.js";
+import { ImageRegistry } from "../model/Images.js";
 import { OutfitTracker } from "../tracker.js";
 import { OutfitView } from "./OutfitView.js";
 
@@ -85,7 +85,13 @@ export class OutfitGalleryView implements ImageRegistry {
 		return deleted;
 	}
 
+	/**
+	 * @returns `true` in all cases for now until a future-proof way of determining whether an image is still referenced is implemented
+	 */
 	private isImageReferenced(key: string): boolean {
+		// TODO: Come up with a better way of determining when an image should be deleted
+		return true;
+
 		const hasImageRef = (outfit: OutfitView): boolean => {
 			for (const slot of outfit.slots) {
 				for (const image of Object.values(slot.images)) {

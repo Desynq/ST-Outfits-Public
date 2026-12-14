@@ -1,8 +1,10 @@
 
-import type { TraitDefinition, TraitIcon } from '../../data/model/Outfit.js';
+import type { TraitDefinition } from '../../data/model/Outfit.js';
 import type { TraitModalFocus } from '../../data/model/trait.js';
 import { OutfitTracker } from '../../data/tracker.js';
 import { el } from '../../util/ElementHelper.js';
+import { ImageElement } from '../../panel/slots/SlotImageController.js';
+import { TraitImageOwner } from '../../ui/components/image/TraitImageOwner.js';
 import { renderTrait } from './render/trait.js';
 
 export type TraitDraft = Omit<TraitDefinition, 'id'> & {
@@ -14,22 +16,8 @@ interface TraitModalOptions {
 	focus?: TraitModalFocus | undefined;
 }
 
-function comparableTraits(source: TraitDraft[]): {
-	id: string | undefined;
-	name: string;
-	group: string;
-	description: string;
-	contextInline: boolean;
-	icon: TraitIcon | null;
-}[] {
-	return source.map(({ id, name, group, contextInline, description, icon }) => ({
-		id,
-		name,
-		group,
-		contextInline,
-		description,
-		icon
-	}));
+function comparableTraits(source: TraitDraft[]): TraitDraft[] {
+	return source.map(trait => ({ ...trait }));
 }
 
 const DEFAULT_GROUP = '';
@@ -41,7 +29,7 @@ export async function promptConfigureTraits({
 	const registry = OutfitTracker.viewTraitRegistry();
 
 	const traits: TraitDraft[] = registry.getAll().map(trait =>
-		structuredClone(trait)
+		({ ...structuredClone(trait), images: structuredClone(trait.images ?? {}), activeImageTag: trait.activeImageTag ?? null })
 	);
 	const initialState = JSON.stringify(comparableTraits(traits));
 
@@ -170,7 +158,48 @@ export async function promptConfigureTraits({
 				traits
 			}, trait);
 			list.appendChild(traitEl);
+			const content = traitEl.querySelector<HTMLElement>('.trait-config-content');
+			if (content) renderTraitImage(content, trait);
 		}
+	}
+
+	function renderTraitImage(parent: HTMLElement, trait: TraitDraft): void {
+		const container = el('div', {
+			className: 'trait-config-image',
+			parent
+		});
+		const refresh = (): void => {
+			updateSaveVisibility();
+			container.replaceChildren();
+			const owner = new TraitImageOwner(
+				trait.id ?? '',
+				() => trait,
+				key => OutfitTracker.viewGallery().getImageRef(key)
+			);
+			const image = new ImageElement(
+				Math.max(96, Math.min(320, modal.clientWidth - 32 || 320)),
+				owner,
+				{
+					onChange: refresh,
+					onSave: updateSaveVisibility,
+					onResizeComplete: refresh
+				}
+			);
+			image.appendTo(container);
+			const controls = el('div', {
+				className: 'trait-config-image-actions',
+				parent: container
+			});
+			el('button', {
+				type: 'button',
+				className: 'menu_button',
+				text: 'Change Image',
+				parent: controls,
+				events: { click: () => image.changeImage() }
+			});
+			image.appendControlsTo?.(controls);
+		};
+		refresh();
 	}
 
 	function renderGroups(): void {
@@ -297,6 +326,8 @@ export async function promptConfigureTraits({
 			group: activeGroup,
 			description: '',
 			contextInline: false,
+			images: {},
+			activeImageTag: null,
 			icon: {
 				type: 'font-awesome',
 				className: 'fa-solid fa-tag',

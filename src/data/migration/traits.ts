@@ -43,7 +43,9 @@ export function migrateTraitsV2(
 				? old.description
 				: '',
 			contextInline: value.contextInline === true,
-			icon: old.icon ?? null // TODO: icon normalization
+			icon: old.icon ?? null, // TODO: icon normalization
+			images: (old as Partial<TraitDefinition>).images ?? {},
+			activeImageTag: (old as Partial<TraitDefinition>).activeImageTag ?? null
 		};
 	}
 

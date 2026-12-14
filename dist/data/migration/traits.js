@@ -32,7 +32,9 @@ export function migrateTraitsV2(holder, toDisplayName) {
                 ? old.description
                 : '',
             contextInline: value.contextInline === true,
-            icon: old.icon ?? null // TODO: icon normalization
+            icon: old.icon ?? null, // TODO: icon normalization
+            images: old.images ?? {},
+            activeImageTag: old.activeImageTag ?? null
         };
     }
     // Rewrite references before publishing the re-keyed registry.

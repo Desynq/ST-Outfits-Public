@@ -1,7 +1,7 @@
 import { assertNever } from "../../shared.js";
 import { toKebabCase } from "../../util/StringHelper.js";
 import type { ContextSlot, ContextSlotBase, SlotKind, TraitDefinition } from "../model/Outfit.js";
-import type { ImageRegistry } from "../model/OutfitGallery.js";
+import type { ImageRegistry } from "../model/Images.js";
 import { TextSlotState, TraitSlotState, UnresolvedOutfitSlot } from "../model/OutfitSnapshots.js";
 import { TraitRegistryView } from "../view/TraitRegistryView.js";
 

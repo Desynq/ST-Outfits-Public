@@ -56,7 +56,12 @@ export class OutfitGalleryView {
         }
         return deleted;
     }
+    /**
+     * @returns `true` in all cases for now until a future-proof way of determining whether an image is still referenced is implemented
+     */
     isImageReferenced(key) {
+        // TODO: Come up with a better way of determining when an image should be deleted
+        return true;
         const hasImageRef = (outfit) => {
             for (const slot of outfit.slots) {
                 for (const image of Object.values(slot.images)) {

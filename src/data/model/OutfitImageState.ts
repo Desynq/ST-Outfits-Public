@@ -1,4 +1,5 @@
-import { ImageBlob, ImageRef, OutfitImage } from "./Outfit.js";
+import { OutfitImage } from "./Images.js";
+import { ImageBlob, ImageRef } from "./Outfit.js";
 
 
 

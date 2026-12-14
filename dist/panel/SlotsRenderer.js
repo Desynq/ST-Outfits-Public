@@ -9,7 +9,7 @@ import { DisplaySlot } from "./slots/DisplaySlot.js";
 import { EditCoordinator } from "./slots/edit-coordinator.js";
 import { TextSlotRenderer } from "./slots/renderer/text-slot.js";
 import { TraitSlotRenderer } from "./slots/renderer/trait-slot.js";
-import { SlotImageElementFactory } from "./slots/SlotImageController.js";
+import { ImageElementFactory } from "./slots/SlotImageController.js";
 function updateBottomPadding(container, child, topOffset, below = []) {
     // 16:10 and under needs bottom padding for comfortable scrolling
     if (!window.matchMedia('(max-aspect-ratio: 1.6)').matches) {
@@ -32,7 +32,7 @@ export class SlotsRenderer extends OutfitPanelContext {
         }
         this.currentKind = kind;
         const displaySlots = this.buildDisplaySlots(slots);
-        const imageFactory = new SlotImageElementFactory(this.panel, slotContainer.getBoundingClientRect().width);
+        const imageFactory = new ImageElementFactory(this.panel, slotContainer.getBoundingClientRect().width);
         const overflowMenuFactory = new OverflowMenuFactory();
         const editCoordinator = new EditCoordinator();
         const rendererDeps = {

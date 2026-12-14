@@ -1,10 +1,11 @@
-import { ImageRef, OutfitImage } from "../../data/model/Outfit.js";
+import { OutfitImage } from "../../data/model/Images.js";
+import { ImageRef } from "../../data/model/Outfit.js";
 import { OutfitImageState } from "../../data/model/OutfitImageState.js";
-import { ContextSlotState } from "../../data/model/OutfitSnapshots.js";
 import { OutfitTracker } from "../../data/tracker.js";
 import { OutfitGalleryView } from "../../data/view/OutfitGalleryView.js";
 import { assertNever } from "../../shared.js";
 import { PanelType } from "../../types/maps.js";
+import { ImageOwner } from "../../ui/components/image/ImageOwner.js";
 import { ImageLightbox } from "../../ui/components/ImageLightbox.js";
 import { promptImageResize } from "../../ui/components/ResizeImageModal.js";
 import { multiConfirm, popupConfirm } from "../../util/adapter/popup-adapter.js";
@@ -55,7 +56,7 @@ type RenderImageBundle =
 		state: Extract<ImageState, 'shown'>;
 	};
 
-export class SlotImageElementFactory extends OutfitPanelContext {
+export class ImageElementFactory extends OutfitPanelContext {
 
 	public constructor(
 		panel: OutfitPanel<PanelType>,
@@ -64,14 +65,26 @@ export class SlotImageElementFactory extends OutfitPanelContext {
 		super(panel);
 	}
 
-	public build(slot: ContextSlotState): SlotImageElement {
-		return new SlotImageElement(this.panel, this.boundaryWidth, slot);
+	public build(owner: ImageOwner): ImageElement {
+		return new ImageElement(this.boundaryWidth, owner, {
+			onChange: () => this.panel.saveAndRender(),
+			onSave: () => this.outfitManager.saveSettings(),
+			onResizeComplete: () => this.panel.renderTabsAndActiveContent(),
+			onDeleteBlob: key => { void OutfitTracker.viewGallery().tryDeleteImage(key); }
+		});
 	}
 }
 
 export type ImageState = 'shown' | 'hidden' | 'empty' | 'error';
 
-export class SlotImageElement extends OutfitPanelContext {
+export interface ImageElementActions {
+	onChange: () => void;
+	onSave: () => void;
+	onResizeComplete: () => void;
+	onDeleteBlob?: (key: string) => void;
+}
+
+export class ImageElement {
 
 	public readonly imgWrapper: HTMLDivElement;
 	private readonly imageContext: OutfitImageState | null;
@@ -88,13 +101,12 @@ export class SlotImageElement extends OutfitPanelContext {
 	public readonly appendControlsTo?: ((parent: HTMLElement) => void) | undefined;
 
 	public constructor(
-		panel: OutfitPanel<PanelType>,
 		private boundaryWidth: number,
-		private slot: ContextSlotState
+		private owner: ImageOwner,
+		private actions: ImageElementActions
 	) {
-		super(panel);
 		this.imgWrapper = createElement('div', 'slot-image-wrapper');
-		this.imageContext = this.slot.getActiveImageState();
+		this.imageContext = this.owner.getActiveImageState();
 
 		const { singleTap, appendControls, state } = this.renderImageContent(this.imageContext);
 		this._state = state;
@@ -274,12 +286,12 @@ export class SlotImageElement extends OutfitPanelContext {
 		btn.textContent = 'Resize Image';
 
 		btn.addEventListener('click', () => promptImageResize({
-			slot: this.slot,
+			owner: this.owner,
 			imgWrapper: this.imgWrapper,
 			userWidth: imgRecord.width,
 			userHeight: imgRecord.height,
 			saveImageResize: (width: number, height: number) => this.saveImageResize(width, height),
-			completeResize: () => this.panel.renderTabsAndActiveContent()
+			completeResize: () => this.actions.onResizeComplete()
 		}));
 
 		return btn;
@@ -288,15 +300,15 @@ export class SlotImageElement extends OutfitPanelContext {
 
 
 	private async saveImageResize(width: number, height: number): Promise<void> {
-		const tag = this.slot.activeImageTag;
+		const tag = this.owner.activeImageTag;
 		if (!tag) return;
 
-		this.outfitView.resizeImage(this.slot.id, tag, width, height);
-		this.outfitManager.saveSettings();
+		this.owner.resizeImage(tag, width, height);
+		this.actions.onSave();
 	}
 
 	private createImage(imageState: OutfitImageState | null): CreateImageResult {
-		if (this.slot.isActiveImageBlobMissing()) {
+		if (this.owner.isActiveImageBlobMissing()) {
 			return { ok: false, reason: 'image-missing-blob' };
 		}
 
@@ -465,7 +477,7 @@ export class SlotImageElement extends OutfitPanelContext {
 			return;
 		}
 
-		if (this.slot.hasImageState(tag)) {
+		if (this.owner.hasImageState(tag)) {
 			const overwrite = await multiConfirm('Tag already used. Overwrite?');
 			if (!overwrite) return;
 		}
@@ -473,37 +485,35 @@ export class SlotImageElement extends OutfitPanelContext {
 		const { base64, height, width } = await resizeImage(file, 2048);
 		const key = await this.imagesView.addImage(base64, width, height);
 
-		const slotId = this.slot.id;
-
-		const added = this.outfitView.attachImage(slotId, tag, key);
-
-		if (!added) {
+		if (this.owner.attachImage(tag, key) !== 'attached-image') {
 			toastr.error('Failed to add image.');
 			return;
 		}
 
-		this.outfitView.setActiveImage(slotId, tag);
-
-		this.panel.saveAndRender();
+		this.owner.setActiveImage(tag);
+		this.actions.onChange();
 	}
 
 	private async chooseImage(): Promise<void> {
-		const imageStates = this.slot.getImageStates();
+		const imageStates = this.owner.getImageStates();
 
 		const tag = await this.promptImages(imageStates);
-		if (tag === null) return;
+		if (tag === null) {
+			this.actions.onChange();
+			return;
+		}
 
-		this.outfitView.setActiveImage(this.slot.id, tag);
+		this.owner.setActiveImage(tag);
 
-		this.panel.saveAndRender();
+		this.actions.onChange();
 	}
 
 	private async promptImages(imageStates: OutfitImageState[]): Promise<string | null> {
 		return showImagePicker({
 			imageStates,
 			onDelete: async (tag) => {
-				this.outfitView.deleteImage(this.slot.id, tag);
-				this.outfitManager.saveSettings();
+				this.owner.deleteImage(tag);
+				this.actions.onSave();
 			}
 		});
 	}
@@ -521,18 +531,23 @@ export class SlotImageElement extends OutfitPanelContext {
 	}
 
 	private toggleImage(): void {
-		const imageState = this.slot.getActiveImageState();
-		if (imageState === null) return;
+		const imageState = this.owner.getActiveImageState();
+		if (imageState === null) {
+			return;
+		}
 
-		this.outfitView.toggleImage(this.slot.id, imageState.tag, !imageState.image.hidden);
+		this.owner.toggleImage(
+			imageState.tag,
+			!imageState.image.hidden
+		);
 
-		this.panel.saveAndRender();
+		this.actions.onChange();
 	}
 
 	// delete active image, setting active image key to null
 	// requires double confirmation
 	private async deleteImage(): Promise<void> {
-		const key = this.slot.activeImageTag;
+		const key = this.owner.activeImageTag;
 
 		if (!key) return;
 
@@ -542,10 +557,10 @@ export class SlotImageElement extends OutfitPanelContext {
 		const confirm2 = await popupConfirm('This cannot be undone. Confirm?');
 		if (!confirm2) return;
 
-		const result = this.outfitView.deleteImage(this.slot.id, key);
+		const result = this.owner.deleteImage(key);
 
 		if (result.status === 'deleted-image') {
-			void this.imagesView.tryDeleteImage(result.blobKey);
+			this.actions.onDeleteBlob?.(result.blobKey);
 		}
 		else {
 			toastr.error('Failed to delete image.');
@@ -554,6 +569,6 @@ export class SlotImageElement extends OutfitPanelContext {
 
 		toastr.success('Image deleted');
 
-		this.panel.saveAndRender();
+		this.actions.onChange();
 	}
 }

@@ -5,6 +5,7 @@ import { appendElement, createDiv, createElement, el } from "../../../util/Eleme
 import { toSlotId } from "../../../util/normalize/slot.js";
 import { isSlotBlocked } from "../../../util/slot.js";
 import { OutfitPanelContext } from "../../base/OutfitPanelContext.js";
+import { SlotImageOwner } from "../../../ui/components/image/SlotImageOwner.js";
 export class BaseSlotRenderer extends OutfitPanelContext {
     constructor(deps) {
         super(deps.panel);
@@ -105,7 +106,8 @@ export class BaseSlotRenderer extends OutfitPanelContext {
         });
     }
     renderImageElement(ctx) {
-        const imageElement = this.deps.imageFactory.build(ctx.slot);
+        const imageOwner = new SlotImageOwner(ctx.slot, this.outfitView);
+        const imageElement = this.deps.imageFactory.build(imageOwner);
         const { imgWrapper } = imageElement;
         const parent = this.resolveImageParent(imageElement.state, ctx);
         if (parent === 'none') {

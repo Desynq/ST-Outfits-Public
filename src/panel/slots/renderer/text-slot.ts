@@ -6,7 +6,7 @@ import { mergeClassNames } from "../../../util/element/css.js";
 import { appendElement, el } from "../../../util/ElementHelper.js";
 import { SlotActionsMenuElement } from "../ActionOverflowElement.js";
 import { SlotActionsElement } from "../SlotActionsElement.js";
-import { SlotImageElement } from "../SlotImageController.js";
+import { ImageElement } from "../SlotImageController.js";
 import { createCharacterNoteFactories, SlotCharacterNoteFactory, SlotChatNoteFactory, SlotTextboxFactory } from "../content/text-content.js";
 import { BaseSlotRenderer, SlotContext, SlotRendererDeps } from "./base-slot.js";
 import { createContextButton } from "../../../ui/components/button/context-button.js";
@@ -45,7 +45,7 @@ export class TextSlotRenderer extends BaseSlotRenderer<TextSlotState> {
 
 	protected override renderContent(
 		ctx: TextSlotContext,
-		_imageElement: SlotImageElement
+		_imageElement: ImageElement
 	): void {
 		const createTextbox = <T extends SlotTextboxFactory>(
 			factory: T
@@ -81,7 +81,7 @@ export class TextSlotRenderer extends BaseSlotRenderer<TextSlotState> {
 
 	protected override bindShownImageElement(
 		ctx: TextSlotContext,
-		imageElement: SlotImageElement,
+		imageElement: ImageElement,
 		imgWrapper: HTMLElement
 	): void {
 		super.bindShownImageElement(ctx, imageElement, imgWrapper);
@@ -149,7 +149,7 @@ export class TextSlotRenderer extends BaseSlotRenderer<TextSlotState> {
 
 	protected override decorate(
 		ctx: TextSlotContext,
-		imageElement: SlotImageElement
+		imageElement: ImageElement
 	): void {
 		const textboxes = this.getTextboxes(ctx);
 		const actionsElement = new SlotActionsElement(this.panel);

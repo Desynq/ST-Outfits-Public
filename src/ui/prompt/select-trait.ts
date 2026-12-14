@@ -5,7 +5,7 @@ import { OutfitTracker } from '../../data/tracker.js';
 import { el } from '../../util/ElementHelper.js';
 import { applyIconFallback } from '../../util/element/icon.js';
 
-interface AddTraitModalOptions {
+interface SelectTraitModalOptions {
 	excludedIds?: ReadonlySet<string>;
 	onConfigure?: (group: string) => Promise<boolean>;
 	focus?: TraitModalFocus | undefined;
@@ -13,11 +13,11 @@ interface AddTraitModalOptions {
 
 const DEFAULT_GROUP = '';
 
-export async function promptAddTrait({
+export async function promptSelectTrait({
 	excludedIds = new Set(),
 	onConfigure,
 	focus
-}: AddTraitModalOptions = {}): Promise<string | null> {
+}: SelectTraitModalOptions = {}): Promise<string | null> {
 	const registry = OutfitTracker.viewTraitRegistry();
 
 	let activeGroup = focus && 'group' in focus

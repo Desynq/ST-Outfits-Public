@@ -12,7 +12,8 @@ import { OutfitPanel } from "../../OutfitPanel.js";
 import { OutfitSlotsHost } from "../../OutfitSlotsHost.js";
 import { DisplaySlot } from "../DisplaySlot.js";
 import { EditCoordinator } from "../edit-coordinator.js";
-import { ImageState, SlotImageElement, SlotImageElementFactory } from "../SlotImageController.js";
+import { ImageState, ImageElement, ImageElementFactory } from "../SlotImageController.js";
+import { SlotImageOwner } from "../../../ui/components/image/SlotImageOwner.js";
 
 export interface SlotContext<
 	T extends ContextSlotState = ContextSlotState
@@ -44,7 +45,7 @@ type ImageParent = 'content' | 'label-right' | 'none';
 export interface SlotRendererDeps {
 	panel: OutfitPanel<PanelType>;
 	displaySlots: DisplaySlot[];
-	imageFactory: SlotImageElementFactory;
+	imageFactory: ImageElementFactory;
 	overflowMenuFactory: OverflowMenuFactory;
 	editCoordinator: EditCoordinator;
 }
@@ -57,9 +58,9 @@ export abstract class BaseSlotRenderer<
 		super(deps.panel);
 	}
 
-	protected abstract renderContent(ctx: SlotContext<T>, imageElement: SlotImageElement): void;
+	protected abstract renderContent(ctx: SlotContext<T>, imageElement: ImageElement): void;
 	protected abstract decorateMinimal(ctx: SlotContext<T>): void;
-	protected abstract decorate(ctx: SlotContext<T>, imageElement: SlotImageElement): void;
+	protected abstract decorate(ctx: SlotContext<T>, imageElement: ImageElement): void;
 
 	protected isValueHidden(mode: SlotRenderMode): boolean {
 		return mode !== 'normal';
@@ -193,8 +194,9 @@ export abstract class BaseSlotRenderer<
 		);
 	}
 
-	protected renderImageElement(ctx: SlotContext): SlotImageElement {
-		const imageElement = this.deps.imageFactory.build(ctx.slot);
+	protected renderImageElement(ctx: SlotContext): ImageElement {
+		const imageOwner = new SlotImageOwner(ctx.slot, this.outfitView);
+		const imageElement = this.deps.imageFactory.build(imageOwner);
 		const { imgWrapper } = imageElement;
 
 		const parent = this.resolveImageParent(imageElement.state, ctx);
@@ -216,12 +218,12 @@ export abstract class BaseSlotRenderer<
 		return imageElement;
 	}
 
-	protected bindShownImageElement(ctx: SlotContext, imageElement: SlotImageElement, imgWrapper: HTMLElement): void {
+	protected bindShownImageElement(ctx: SlotContext, imageElement: ImageElement, imgWrapper: HTMLElement): void {
 		const menu = this.createImageMenu(ctx, imageElement, imgWrapper);
 		imageElement.onDoubleTap(() => menu.toggleMenu());
 	}
 
-	protected createImageMenu(ctx: SlotContext, imageElement: SlotImageElement, opener: HTMLElement): OverflowMenu {
+	protected createImageMenu(ctx: SlotContext, imageElement: ImageElement, opener: HTMLElement): OverflowMenu {
 		return this.deps.overflowMenuFactory.create({
 			openerEl: opener,
 			onDispose: this.panel.onRenderDispose,

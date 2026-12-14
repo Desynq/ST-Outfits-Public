@@ -243,7 +243,28 @@
 
 
 
+	.slot-trait-image {
+		display: flex;
+		align-self: center;
+		justify-content: center;
 
+		max-width: 100%;
+		min-width: 0;
+
+		cursor: zoom-in;
+
+		> img {
+			display: block;
+			max-width: 100%;
+			height: auto;
+
+			border-radius: 0.5rem;
+			object-fit: contain;
+
+			user-select: none;
+			-webkit-user-drag: none;
+		}
+	}
 
 
 	.slot-trait-description {

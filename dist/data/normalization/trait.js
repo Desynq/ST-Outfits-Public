@@ -44,26 +44,15 @@ export function normalizeTraits(holder) {
             ? value.description.trim()
             : '';
         const contextInline = value.contextInline === true;
-        let icon = normalizeTraitVisual(value.icon);
-        if (isRecord(value.icon)
-            && value.icon.type === 'font-awesome'
-            && typeof value.icon.className === 'string'
-            && value.icon.className.trim()) {
-            icon = {
-                type: 'font-awesome',
-                className: value.icon.className.trim(),
-                color: typeof value.icon.color === 'string'
-                    ? value.icon.color.trim() || null
-                    : null
-            };
-        }
+        const icon = normalizeTraitVisual(value.icon);
         definitions[id] = {
             id,
             name,
             group,
             description,
             contextInline,
-            icon
+            icon,
+            ...normalizeTraitImages(value)
         };
     }
     holder.traits = { definitions };
@@ -85,25 +74,38 @@ function normalizeTraitVisual(icon) {
             };
         }
         case 'image': {
-            const image = icon.image;
-            if (!isRecord(image))
-                return null;
-            if (typeof image.key !== 'string' ||
-                typeof image.width !== 'number' ||
-                typeof image.height !== 'number')
-                return null;
-            return {
-                type: 'image',
-                image: {
-                    key: image.key,
-                    width: image.width,
-                    height: image.height,
-                    hidden: typeof image.hidden === 'boolean'
-                        ? image.hidden : false
-                }
-            };
+            const image = normalizeTraitImage(icon.image);
+            return image ? { type: 'image', image } : null;
         }
         default:
             return null;
     }
+}
+function normalizeTraitImage(value) {
+    if (!isRecord(value))
+        return null;
+    const { key, width, height } = value;
+    if (typeof key !== 'string' || !key.trim() ||
+        typeof width !== 'number' || !Number.isFinite(width) || width <= 0 ||
+        typeof height !== 'number' || !Number.isFinite(height) || height <= 0)
+        return null;
+    return { key, width, height, hidden: value.hidden === true };
+}
+export function normalizeTraitImages(value) {
+    const entries = [];
+    if (isRecord(value) && isRecord(value.images)) {
+        for (const [tag, raw] of Object.entries(value.images)) {
+            if (!tag.trim())
+                continue;
+            const image = normalizeTraitImage(raw);
+            if (image)
+                entries.push([tag, image]);
+        }
+    }
+    const images = Object.fromEntries(entries);
+    const active = isRecord(value) ? value.activeImageTag : null;
+    const activeImageTag = typeof active === 'string'
+        && Object.prototype.hasOwnProperty.call(images, active)
+        ? active : null;
+    return { images, activeImageTag };
 }

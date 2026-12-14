@@ -1,5 +1,5 @@
 import { ContextSlot, SlotKind, TraitAssignment } from "../model/Outfit.js";
-import { AddSlotResult, AttachImageResult, DeleteImageResponse, ISlotManipulator, MoveSlotResult, MoveToKindResult, RenameKindResult, RenameSlotResult, ResizeImageResult, SetActiveImageResult, ToggleImageResult } from "./MutableSlotView.js";
+import { AddSlotResult, AttachImageResult, DeleteImageResult, ISlotManipulator, MoveSlotResult, MoveToKindResult, RenameKindResult, RenameSlotResult, ResizeImageResult, SetActiveImageResult, ToggleImageResult } from "./MutableSlotView.js";
 import { OutfitView } from "./OutfitView.js";
 
 export class MutableOutfitView extends OutfitView {
@@ -82,7 +82,7 @@ export class MutableOutfitView extends OutfitView {
 		return this.slotView.attachImage(id, tag, blobKey);
 	}
 
-	public deleteImage(id: string, tag: string): DeleteImageResponse {
+	public deleteImage(id: string, tag: string): DeleteImageResult {
 		return this.slotView.deleteImage(id, tag);
 	}
 

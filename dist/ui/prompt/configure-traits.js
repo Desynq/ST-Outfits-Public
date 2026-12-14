@@ -1,20 +1,15 @@
 import { OutfitTracker } from '../../data/tracker.js';
 import { el } from '../../util/ElementHelper.js';
+import { ImageElement } from '../../panel/slots/SlotImageController.js';
+import { TraitImageOwner } from '../../ui/components/image/TraitImageOwner.js';
 import { renderTrait } from './render/trait.js';
 function comparableTraits(source) {
-    return source.map(({ id, name, group, contextInline, description, icon }) => ({
-        id,
-        name,
-        group,
-        contextInline,
-        description,
-        icon
-    }));
+    return source.map(trait => ({ ...trait }));
 }
 const DEFAULT_GROUP = '';
 export async function promptConfigureTraits({ onSave, focus } = {}) {
     const registry = OutfitTracker.viewTraitRegistry();
-    const traits = registry.getAll().map(trait => structuredClone(trait));
+    const traits = registry.getAll().map(trait => ({ ...structuredClone(trait), images: structuredClone(trait.images ?? {}), activeImageTag: trait.activeImageTag ?? null }));
     const initialState = JSON.stringify(comparableTraits(traits));
     function hasChanges() {
         return JSON.stringify(comparableTraits(traits)) !== initialState;
@@ -114,7 +109,40 @@ export async function promptConfigureTraits({ onSave, focus } = {}) {
                 traits
             }, trait);
             list.appendChild(traitEl);
+            const content = traitEl.querySelector('.trait-config-content');
+            if (content)
+                renderTraitImage(content, trait);
         }
+    }
+    function renderTraitImage(parent, trait) {
+        const container = el('div', {
+            className: 'trait-config-image',
+            parent
+        });
+        const refresh = () => {
+            updateSaveVisibility();
+            container.replaceChildren();
+            const owner = new TraitImageOwner(trait.id ?? '', () => trait, key => OutfitTracker.viewGallery().getImageRef(key));
+            const image = new ImageElement(Math.max(96, Math.min(320, modal.clientWidth - 32 || 320)), owner, {
+                onChange: refresh,
+                onSave: updateSaveVisibility,
+                onResizeComplete: refresh
+            });
+            image.appendTo(container);
+            const controls = el('div', {
+                className: 'trait-config-image-actions',
+                parent: container
+            });
+            el('button', {
+                type: 'button',
+                className: 'menu_button',
+                text: 'Change Image',
+                parent: controls,
+                events: { click: () => image.changeImage() }
+            });
+            image.appendControlsTo?.(controls);
+        };
+        refresh();
     }
     function renderGroups() {
         groupBar.replaceChildren();
@@ -208,6 +236,8 @@ export async function promptConfigureTraits({ onSave, focus } = {}) {
             group: activeGroup,
             description: '',
             contextInline: false,
+            images: {},
+            activeImageTag: null,
             icon: {
                 type: 'font-awesome',
                 className: 'fa-solid fa-tag',

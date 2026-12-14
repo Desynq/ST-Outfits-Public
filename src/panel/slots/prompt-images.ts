@@ -1,4 +1,3 @@
-import { ImageBlob, OutfitImage } from "../../data/model/Outfit.js";
 import { OutfitImageState } from "../../data/model/OutfitImageState.js";
 import { multiConfirm, popupConfirm } from "../../util/adapter/popup-adapter.js";
 import { removeTokenFromAllIn } from "../../util/element/css.js";

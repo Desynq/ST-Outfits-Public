@@ -1,8 +1,8 @@
 import { popupConfirm } from "../../util/adapter/popup-adapter.js";
 import { el } from "../../util/ElementHelper.js";
 import { fraction } from "../../util/math.js";
-export async function promptImageResize({ slot, imgWrapper, userWidth, userHeight, saveImageResize, completeResize }) {
-    const image = slot.getActiveImageState();
+export async function promptImageResize({ owner, imgWrapper, userWidth, userHeight, saveImageResize, completeResize }) {
+    const image = owner.getActiveImageState();
     if (!image) {
         throw new Error('Attempted resizing undefined image.');
     }
@@ -46,8 +46,9 @@ export async function promptImageResize({ slot, imgWrapper, userWidth, userHeigh
     const applyResize = async () => {
         const width = Number(widthInput.value);
         const height = Number(heightInput.value);
-        if (!width || !height)
+        if (!width || !height) {
             return;
+        }
         await saveImageResize(width, height);
         completeResize();
     };

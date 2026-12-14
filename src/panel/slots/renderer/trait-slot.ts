@@ -4,7 +4,7 @@ import { el } from "../../../util/ElementHelper.js";
 import { TraitSlotContentRenderer } from "../content/trait-content.js";
 import { DisplaySlot } from "../DisplaySlot.js";
 import { SlotActionsElement } from "../SlotActionsElement.js";
-import { SlotImageElement } from "../SlotImageController.js";
+import { ImageElement } from "../SlotImageController.js";
 import { BaseSlotRenderer, SlotContext, SlotRendererDeps } from "./base-slot.js";
 
 export type TraitSlotContext = SlotContext<TraitSlotState>;
@@ -44,7 +44,7 @@ export class TraitSlotRenderer extends BaseSlotRenderer<TraitSlotState> {
 
 	protected override renderContent(
 		ctx: TraitSlotContext,
-		_imageElement: SlotImageElement
+		_imageElement: ImageElement
 	): void {
 		this.contentRenderer.render(ctx.contentTextEl, ctx);
 
@@ -67,7 +67,7 @@ export class TraitSlotRenderer extends BaseSlotRenderer<TraitSlotState> {
 
 	protected override decorate(
 		ctx: TraitSlotContext,
-		_imageElement: SlotImageElement
+		_imageElement: ImageElement
 	): void {
 		const expandButton = this.createExpandButton(ctx);
 		ctx.labelLeftDiv.addEventListener('click', (event) => {
